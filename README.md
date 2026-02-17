@@ -1,266 +1,230 @@
-# Scorechain Website
+# Next.js + PayloadCMS Starter Kit
 
-A ground-up rebuild of the [Scorechain](https://www.scorechain.com) corporate website — blockchain analytics and compliance — using a modern, performance-first stack. The project prioritizes engineering quality, strict type safety, and Lighthouse 100/100 scores across all metrics.
+A production-ready starter kit for content-driven websites, built with **Next.js 16**, **PayloadCMS 3**, **React 19**, and **Tailwind CSS v4**. Designed for marketing sites, corporate websites, and content-heavy platforms — architected for perfect Lighthouse scores and exceptional developer experience.
 
-## Why This Stack
+## Why This Starter Kit
 
-The old Scorechain site was built on Webflow. It works, but it doesn't scale well for a company with 6 products, 3 service tiers, 440+ glossary entries, multiple blog categories, and growing international ambitions. This rebuild addresses that with a stack chosen for specific reasons:
+Most starter templates give you a skeleton. This one gives you a **production foundation** — the kind of setup that takes a senior team weeks to configure properly:
 
-- **Next.js 16** — App Router with React Server Components means most of the site ships zero JavaScript to the browser. Turbopack makes dev iteration instant. Built-in image optimization, font loading, and metadata APIs handle the performance grunt work.
-- **React 19 + React Compiler** — Server Components by default. Client components only where interactivity demands it. The React Compiler is enabled, handling all memoization automatically — no `useMemo`, `useCallback`, or `React.memo` anywhere in the codebase.
-- **PayloadCMS 3** — Runs _inside_ Next.js as a plugin (not a separate service). The admin panel, REST API, and the public site all live in the same deployment. Content editors get a real CMS; developers get type-safe data access via the Local API with zero network overhead. Includes Draft Mode with Live Preview for real-time content editing.
-- **Tailwind CSS v4** — CSS-first configuration (no `tailwind.config.js`). Theme defined directly in CSS via `@theme` blocks. Smaller runtime, faster builds.
-- **shadcn/ui** — All 56 components installed. Not a dependency — the source code lives in the project (`src/components/ui/`). Full control over every component, no version lock-in.
-- **Framer Motion (motion)** — GPU-accelerated animations with mandatory `prefers-reduced-motion` support. Loaded lazily via `LazyMotion` to keep bundle size minimal.
-- **Remotion** — Programmatic video generation in React. Used for product demos and marketing content that can be updated as easily as a component.
-- **next-intl** — Internationalization ready from day one. English only for now, but the architecture supports adding languages without restructuring.
-- **@t3-oss/env-nextjs** — Type-safe environment variable validation with Zod schemas. Every `process.env` access goes through a validated, typed module. Missing or malformed variables fail at build time, not in production.
-- **Sentry** — Error monitoring and performance tracing. Opt-in via `NEXT_PUBLIC_SENTRY_DSN`. Covers server, edge, and client runtimes with Session Replay for debugging production issues.
-- **Vercel Analytics + Speed Insights** — Real User Monitoring with Core Web Vitals breakdown. Zero-config on Vercel deployments.
-- **schema-dts** — Type-safe JSON-LD structured data. Helper functions generate Organization, WebSite, BreadcrumbList, Article, and FAQPage schemas for SEO.
-- **pnpm** — Fast, disk-efficient package manager. Strict dependency resolution prevents phantom dependencies.
+- **Zero-JS by default** — React Server Components mean pages ship no JavaScript unless they need interactivity
+- **CMS built-in** — PayloadCMS runs inside Next.js (not a separate service). One deployment, one codebase, type-safe data access
+- **Strict from day one** — TypeScript strict mode, ESLint with architecture enforcement, Prettier, pre-commit hooks, conventional commits
+- **Performance-obsessed** — Image optimization, font loading, code splitting, Suspense streaming, security headers — all configured
+- **i18n-ready** — Locale routing works out of the box. Adding a language is a config change, not a restructure
+- **Dark mode** — System detection + manual toggle, no flash of unstyled content
+- **56 UI components** — Every shadcn/ui component installed, ready to use
+- **Animation system** — Framer Motion with LazyMotion, reduced motion support, GPU-accelerated transitions
+- **Video support** — Remotion integration for programmatic video in React
+- **AI-assisted development** — `AGENTS.md` provides comprehensive context for AI coding tools (Cursor, Copilot, Claude Code)
+
+## Tech Stack
+
+| Layer            | Technology                        | Version |
+| ---------------- | --------------------------------- | ------- |
+| Framework        | Next.js (App Router)              | 16.1.x  |
+| UI Library       | React (Server Components)         | 19.x    |
+| Type System      | TypeScript (strict)               | 5.9.x   |
+| CMS              | PayloadCMS                        | 3.76.x  |
+| Database         | PostgreSQL (Vercel Postgres)      | 16.x    |
+| Styling          | Tailwind CSS (v4, CSS-first)      | 4.1.x   |
+| Components       | shadcn/ui (ALL installed)         | latest  |
+| Animations       | motion (Framer Motion)            | 12.x    |
+| Video            | Remotion + @remotion/player       | 4.x     |
+| i18n             | next-intl                         | 4.x     |
+| Theme            | next-themes                       | latest  |
+| Forms            | react-hook-form + zod             | latest  |
+| URL State        | nuqs                              | 2.x     |
+| Compiler         | React Compiler                    | 1.0.x   |
+| Package Manager  | pnpm                              | 10.x    |
+| Error Monitoring | Sentry (opt-in)                   | latest  |
+| Analytics        | Vercel Analytics + Speed Insights | latest  |
 
 ## Prerequisites
 
-| Tool    | Version | Why                                   |
-| ------- | ------- | ------------------------------------- |
-| Node.js | >= 20.x | Required by Next.js 16 and modern ESM |
-| pnpm    | >= 10.x | Enforced — npm and yarn will not work |
-
-Node version is enforced via `.nvmrc`, `.node-version`, and `engines` in `package.json`. pnpm is enforced via `packageManager` field and a `preinstall` script that blocks npm/yarn.
-
-If you use [nvm](https://github.com/nvm-sh/nvm), [fnm](https://github.com/Schniz/fnm), or [mise](https://mise.jdx.dev/), the correct Node version will be picked up automatically:
+| Tool    | Version | Notes                                                 |
+| ------- | ------- | ----------------------------------------------------- |
+| Node.js | >= 20.x | Enforced via `.nvmrc` and `engines` in `package.json` |
+| pnpm    | >= 10.x | Enforced — npm and yarn will not work                 |
 
 ```bash
-nvm use        # or fnm use, or mise install
+# If you use nvm, fnm, or mise — Node version is picked up automatically
+nvm use
 ```
 
-## Getting Started
+## Quick Start
 
-### 1. Clone and install
+### 1. Create your project
 
 ```bash
-git clone <repo-url>
-cd scorechain-payloadcms
+# Option A: Use as a template on GitHub (recommended)
+# Click "Use this template" on the GitHub repo page
+
+# Option B: Clone directly
+git clone https://github.com/your-username/nextjs-payload-starter.git my-project
+cd my-project
 pnpm install
 ```
 
-### 2. Set up environment variables
-
-Copy the example file and fill in your values:
+### 2. Configure environment
 
 ```bash
 cp .env.example .env.local
 ```
 
-All environment variables are validated at build time using `@t3-oss/env-nextjs` with Zod schemas. If a required variable is missing or malformed, the build fails immediately with a clear error message. Always access env vars via `import { env } from '@/lib/env'` — never `process.env` directly.
+Fill in your values:
 
-Required variables:
+| Variable                 | Description                                     | Required |
+| ------------------------ | ----------------------------------------------- | -------- |
+| `DATABASE_URI`           | PostgreSQL connection string                    | Yes      |
+| `POSTGRES_URL`           | Vercel Postgres URL                             | Yes      |
+| `PAYLOAD_SECRET`         | JWT encryption secret (32+ chars)               | Yes      |
+| `BLOB_READ_WRITE_TOKEN`  | Vercel Blob storage token                       | Yes      |
+| `NEXT_PUBLIC_SITE_URL`   | Your site URL (`http://localhost:3100` for dev) | Yes      |
+| `PREVIEW_SECRET`         | Draft mode preview secret (16+ chars)           | No       |
+| `NEXT_PUBLIC_SENTRY_DSN` | Sentry DSN (enables error monitoring)           | No       |
+| `SENTRY_AUTH_TOKEN`      | Sentry auth token (source map uploads)          | No       |
 
-| Variable                | Description                       | Example                               |
-| ----------------------- | --------------------------------- | ------------------------------------- |
-| `DATABASE_URI`          | PostgreSQL connection string      | `postgres://user:pass@host:5432/db`   |
-| `POSTGRES_URL`          | Vercel Postgres URL               | Same as above for local dev           |
-| `PAYLOAD_SECRET`        | JWT encryption secret (32+ chars) | Any random string, min 32 characters  |
-| `BLOB_READ_WRITE_TOKEN` | Vercel Blob storage token         | From Vercel dashboard → Storage       |
-| `NEXT_PUBLIC_SITE_URL`  | Public site URL                   | `http://localhost:3100` for local dev |
+All variables are validated at build time via `@t3-oss/env-nextjs` with Zod schemas. Missing required variables fail the build with a clear message.
 
-Optional variables:
-
-| Variable                 | Description                                | Example                                  |
-| ------------------------ | ------------------------------------------ | ---------------------------------------- |
-| `PREVIEW_SECRET`         | Draft mode preview secret (16+ chars)      | Any random string, min 16 characters     |
-| `SENTRY_AUTH_TOKEN`      | Sentry auth token for source map uploads   | `sntrys_...` from Sentry dashboard       |
-| `SENTRY_ORG`             | Sentry organization slug                   | `your-org`                               |
-| `SENTRY_PROJECT`         | Sentry project slug                        | `scorechain-website`                     |
-| `NEXT_PUBLIC_SENTRY_DSN` | Sentry DSN (Sentry is disabled without it) | `https://...@...ingest.us.sentry.io/...` |
-
-For local development without a database, the site will still build and serve static pages. The PayloadCMS admin panel requires a PostgreSQL connection. In CI environments where server env vars aren't available, set `SKIP_ENV_VALIDATION=1` to bypass build-time validation.
-
-### 3. Start the dev server
+### 3. Start developing
 
 ```bash
 pnpm dev
 ```
 
-This starts the Next.js dev server with Turbopack at [http://localhost:3100](http://localhost:3100).
+- **Your site**: [http://localhost:3100](http://localhost:3100)
+- **CMS admin**: [http://localhost:3100/admin](http://localhost:3100/admin)
 
-- **Public site**: [http://localhost:3100/en](http://localhost:3100/en)
-- **CMS admin**: [http://localhost:3100/admin](http://localhost:3100/admin) (requires database)
+## Customization
+
+### Branding
+
+All site branding is configured in a single file:
+
+```typescript
+// src/lib/site-config.ts
+export const siteConfig = {
+  name: 'Acme Corp', // Your company name
+  description: 'Your site description', // Used in metadata, structured data
+  url: env.NEXT_PUBLIC_SITE_URL, // From environment
+  logo: '/logo.png', // Public directory
+  ogImage: '/og-default.jpg', // Default social sharing image
+  social: {
+    linkedin: 'https://linkedin.com/company/your-company',
+    x: 'https://x.com/yourcompany',
+  },
+} as const
+```
+
+This config is imported throughout the codebase — metadata, structured data, PayloadCMS admin, and i18n strings all reference it. Change it once, it updates everywhere.
+
+### Theme & Colors
+
+The theme is defined in CSS (Tailwind v4, no JavaScript config):
+
+```css
+/* src/styles/globals.css */
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 222.2 84% 4.9%;
+    --primary: 222.2 47.4% 11.2%;
+    /* ... */
+  }
+  .dark {
+    --background: 222.2 84% 4.9%;
+    --foreground: 210 40% 98%;
+    /* ... */
+  }
+}
+```
+
+Components use semantic tokens (`bg-background`, `text-foreground`, `border-border`) — never raw colors. This makes dark mode automatic and keeps the design system consistent.
+
+### Content (PayloadCMS)
+
+Collections are defined in `src/collections/`. The starter includes `Users`, `Media`, and `Pages` — add your own:
+
+```typescript
+// src/collections/Products.ts
+import type { CollectionConfig } from 'payload'
+
+export const Products: CollectionConfig = {
+  slug: 'products',
+  admin: { useAsTitle: 'title', group: 'Content' },
+  fields: [
+    { name: 'title', type: 'text', required: true, localized: true },
+    { name: 'content', type: 'richText', required: true },
+    { name: 'status', type: 'select', options: ['draft', 'published'] },
+  ],
+  versions: { drafts: { autosave: { interval: 300 } } },
+}
+```
+
+Register collections in `payload.config.ts` and run `pnpm generate:types` for type-safe data access.
+
+### Internationalization
+
+1. Add a locale to `src/i18n/config.ts`
+2. Create a translation file: `src/i18n/messages/fr.json`
+3. Enable the locale in `payload.config.ts` for CMS content
+
+Routing is automatic — `/en/products`, `/fr/products`, etc.
 
 ## Project Structure
 
 ```
-scorechain-payloadcms/
-├── src/
-│   ├── app/
-│   │   ├── (frontend)/[locale]/   # Public website (locale-prefixed routes)
-│   │   │   └── loading.tsx        # Suspense streaming skeleton
-│   │   ├── (payload)/             # PayloadCMS admin panel + REST API
-│   │   ├── preview/route.ts       # Draft mode preview endpoint
-│   │   ├── exit-preview/route.ts  # Exit draft mode endpoint
-│   │   ├── layout.tsx             # Root layout (metadata, global CSS)
-│   │   └── global-error.tsx       # Sentry React error boundary
-│   ├── collections/               # PayloadCMS collection definitions
-│   ├── globals/                   # PayloadCMS global settings
-│   ├── components/
-│   │   ├── ui/                    # shadcn/ui components (managed by CLI)
-│   │   ├── layout/                # Header, Footer, JsonLd, RefreshRouteOnSave
-│   │   ├── blocks/                # CMS content block renderers
-│   │   ├── forms/                 # Form components
-│   │   ├── motion/                # Animation wrapper components
-│   │   ├── providers/             # Context providers (theme, motion, i18n)
-│   │   └── remotion/              # Remotion video player components
-│   ├── hooks/                     # Custom React hooks
-│   ├── lib/
-│   │   ├── env.ts                 # Type-safe env validation (@t3-oss/env-nextjs + Zod)
-│   │   ├── structured-data.ts     # JSON-LD helper functions (schema-dts)
-│   │   ├── utils.ts               # cn() utility
-│   │   └── metadata.ts            # Default metadata configuration
-│   ├── styles/globals.css         # Tailwind v4 theme + shadcn CSS variables
-│   ├── i18n/                      # Internationalization config + messages
-│   ├── access/                    # PayloadCMS access control functions
-│   ├── payload/                   # PayloadCMS hooks, custom fields, blocks
-│   ├── types/                     # Shared TypeScript types
-│   ├── instrumentation.ts         # Next.js instrumentation (Sentry server/edge)
-│   └── instrumentation-client.ts  # Sentry client-side init (Session Replay)
-├── sentry.server.config.ts        # Sentry server runtime configuration
-├── sentry.edge.config.ts          # Sentry edge runtime configuration
-├── tests/
-│   ├── unit/                      # Vitest unit tests
-│   ├── integration/               # Integration tests
-│   └── e2e/                       # Playwright end-to-end tests
-├── docs/specs/                    # Architecture specs and PRDs
-├── public/                        # Static assets
-└── [config files]                 # See "Tooling" section below
+src/
++-- app/
+|   +-- (frontend)/[locale]/     # Public website routes
+|   +-- (payload)/               # PayloadCMS admin + API
+|   +-- layout.tsx               # Root layout
++-- collections/                 # PayloadCMS collection configs
++-- globals/                     # PayloadCMS global configs
++-- components/
+|   +-- ui/                      # shadcn/ui (managed by CLI)
+|   +-- layout/                  # Header, Footer, Container
+|   +-- blocks/                  # CMS content block renderers
+|   +-- forms/                   # Form components
+|   +-- motion/                  # Animation wrappers
+|   +-- remotion/                # Video components
++-- hooks/                       # Custom React hooks
++-- lib/
+|   +-- site-config.ts           # Centralized branding config
+|   +-- env.ts                   # Type-safe env validation
+|   +-- structured-data.ts       # JSON-LD helpers
+|   +-- metadata.ts              # SEO metadata defaults
+|   +-- utils.ts                 # cn() utility
++-- styles/globals.css           # Tailwind v4 theme
++-- i18n/                        # Internationalization
++-- access/                      # PayloadCMS access control
++-- payload/                     # PayloadCMS hooks, fields, blocks
++-- types/                       # Shared TypeScript types
 ```
-
-### Route Groups
-
-The app uses Next.js [route groups](https://nextjs.org/docs/app/building-your-application/routing/route-groups) to separate concerns:
-
-- **`(frontend)`** — The public-facing website. All routes are prefixed with a locale segment (`/en/`, `/fr/`, etc.). Server Components by default.
-- **`(payload)`** — The PayloadCMS admin panel and REST API. Auto-generated — do not edit files here directly.
 
 ## Available Commands
 
-| Command               | Description                               |
-| --------------------- | ----------------------------------------- |
-| `pnpm dev`            | Start dev server with Turbopack           |
-| `pnpm build`          | Production build                          |
-| `pnpm start`          | Start production server                   |
-| `pnpm lint`           | Run ESLint checks                         |
-| `pnpm lint:fix`       | Auto-fix ESLint issues                    |
-| `pnpm format`         | Format all files with Prettier            |
-| `pnpm format:check`   | Check formatting without modifying files  |
-| `pnpm type-check`     | Run TypeScript type checking              |
-| `pnpm test`           | Run unit tests (Vitest)                   |
-| `pnpm test:watch`     | Run tests in watch mode                   |
-| `pnpm test:coverage`  | Run tests with coverage report            |
-| `pnpm test:e2e`       | Run end-to-end tests (Playwright)         |
-| `pnpm test:e2e:ui`    | Run E2E tests with Playwright UI          |
-| `pnpm knip`           | Dead code and unused dependency detection |
-| `pnpm generate:types` | Regenerate PayloadCMS TypeScript types    |
-| `pnpm analyze`        | Build with bundle analyzer                |
+| Command               | Description                     |
+| --------------------- | ------------------------------- |
+| `pnpm dev`            | Start dev server with Turbopack |
+| `pnpm build`          | Production build                |
+| `pnpm start`          | Start production server         |
+| `pnpm lint`           | Run ESLint                      |
+| `pnpm lint:fix`       | Auto-fix lint issues            |
+| `pnpm format`         | Format with Prettier            |
+| `pnpm format:check`   | Check formatting                |
+| `pnpm type-check`     | TypeScript type checking        |
+| `pnpm test`           | Run unit tests (Vitest)         |
+| `pnpm test:e2e`       | Run E2E tests (Playwright)      |
+| `pnpm knip`           | Dead code detection             |
+| `pnpm generate:types` | Regenerate PayloadCMS types     |
+| `pnpm analyze`        | Bundle analysis                 |
 
-## Tooling
-
-Every tool in this project was chosen deliberately, not because it's popular but because it solves a specific problem:
-
-### Code Quality
-
-- **TypeScript** — Strict mode enabled with all strict flags. No `any` types, no `@ts-ignore`. Type safety is non-negotiable.
-- **ESLint 9** — Flat config with `strictTypeChecked` + `stylisticTypeChecked` rulesets, React hooks, jsx-a11y accessibility, and import ordering. Runs on save and pre-commit.
-- **Prettier** — Consistent formatting with Tailwind CSS class sorting via `prettier-plugin-tailwindcss`. Runs on save and pre-commit.
-
-### ESLint Automated Enforcement
-
-Beyond standard linting, ESLint enforces architecture rules from `AGENTS.md` that would otherwise be documentation-only:
-
-| What's Enforced                         | How                                                                                                 |
-| --------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| File size < 400 lines                   | `max-lines` rule (blank lines and comments excluded)                                                |
-| No manual memoization                   | `no-restricted-imports` bans `useMemo`, `useCallback`, `memo` from `react`                          |
-| No deprecated React patterns            | `no-restricted-imports` bans `useContext`, `forwardRef`, `lazy` from `react`                        |
-| No `React.memo()`, `React.lazy()`, etc. | `no-restricted-syntax` catches `React.X()` call patterns                                            |
-| No `import * as React`                  | `no-restricted-syntax` catches namespace imports                                                    |
-| No `defaultProps`                       | `no-restricted-syntax` catches `Component.defaultProps` assignments                                 |
-| No barrel imports                       | `no-restricted-imports` blocks `@/components/ui` (must import specific files)                       |
-| No forbidden state libraries            | `no-restricted-imports` blocks `zustand`, `jotai`, `@reduxjs/toolkit`, `@tanstack/react-query`      |
-| ESLint-disable requires justification   | `eslint-comments/require-description` forces a reason on every suppression                          |
-| No blanket disables                     | `eslint-comments/no-unlimited-disable` blocks bare `eslint-disable` without rule names              |
-| Naming conventions                      | `@typescript-eslint/naming-convention` enforces camelCase vars, PascalCase types, prefixed booleans |
-
-These rules cannot be bypassed without failing the pre-commit hook and CI pipeline.
-
-### Environment Validation
-
-Environment variables are validated at build time using [`@t3-oss/env-nextjs`](https://env.t3.gg/) with Zod schemas. The validation module lives at `src/lib/env.ts`. Missing or malformed variables produce clear error messages instead of cryptic runtime failures. See the "Getting Started" section for the full variable list.
-
-### Editor Integration
-
-The `.vscode/` directory contains project settings that enable:
-
-- **Format on save** — Prettier formats your code every time you save
-- **ESLint auto-fix on save** — Fixable lint issues are corrected automatically
-- **Recommended extensions** — Open the project and VS Code will suggest the right extensions
-
-If you use a different editor, the `.editorconfig` file covers the basics (indentation, line endings, final newlines).
-
-### Git Hooks
-
-Powered by [Husky](https://typicode.github.io/husky/) and [lint-staged](https://github.com/lint-staged/lint-staged):
-
-- **Pre-commit** — Runs ESLint `--fix` and Prettier `--write` on staged files. TypeScript type-check runs on the full project when `.ts`/`.tsx` files are staged. Broken code doesn't make it into commits.
-- **Pre-push** — Runs TypeScript type-check, unit tests (Vitest), and dead code detection (knip). Prevents pushing code that fails quality gates.
-- **Commit message** — Enforced via [commitlint](https://commitlint.js.org/) with the [Conventional Commits](https://www.conventionalcommits.org/) standard.
-
-Valid commit messages:
-
-```
-feat(products): add product listing page
-fix(hero): resolve CLS issue on mobile
-chore(deps): update PayloadCMS to 3.77
-docs(readme): add deployment instructions
-perf(images): optimize hero image loading
-```
-
-### Dead Code Detection
-
-[knip](https://knip.dev/) runs in pre-push hooks and CI. It catches unused files, unused dependencies, unused exports, and unlisted dependencies. Run manually with `pnpm knip`. If knip reports false positives for foundation files not yet wired into pages, update `knip.config.ts` — never suppress findings by removing code that will be needed.
-
-### CI Pipeline
-
-GitHub Actions runs on every push to `main`/`develop` and every PR:
-
-1. **Quality gate** — lint → type-check → test → knip → format:check (all must pass)
-2. **Security audit** — `pnpm audit --audit-level=high`
-3. **Production build** — requires the quality gate to pass first
-4. **Lighthouse CI** — Runs on PRs to `main` (3 runs, asserts ≥95% on all categories)
-5. **Dependabot** — Weekly automated PRs for npm and GitHub Actions dependency updates
-
-### Testing
-
-- **Unit tests** — [Vitest](https://vitest.dev/) with [React Testing Library](https://testing-library.com/docs/react-testing-library/intro/) and jsdom. Fast, ESM-native, compatible with the project's module system.
-- **E2E tests** — [Playwright](https://playwright.dev/) configured for Chrome desktop and mobile viewports. Tests real user flows in a real browser.
-
-The testing infrastructure is in place. Tests are written as features are built.
-
-## Architecture Decisions
+## Architecture Highlights
 
 ### Server Components First
 
-Every component is a React Server Component unless it specifically needs client-side interactivity. This means:
-
-- Pages don't ship JavaScript to the browser unless they have to
-- Data fetching happens on the server with direct database access (no API round-trips)
-- `'use client'` is pushed down to the smallest leaf component that needs it
-
-### PayloadCMS Inside Next.js
-
-PayloadCMS 3 runs as a Next.js plugin via `withPayload()` in `next.config.ts`. There's no separate CMS server, no separate deployment, no API layer to maintain. The CMS admin panel lives at `/admin`, the REST API at `/api`, and the public site at `/[locale]` — all in one Next.js application.
-
-Data fetching in Server Components uses the PayloadCMS Local API directly:
+Every component is a Server Component by default. `'use client'` is pushed to the smallest leaf that needs interactivity. Data fetching uses PayloadCMS Local API — direct database access with zero network overhead:
 
 ```typescript
 import { getPayload } from 'payload'
@@ -273,101 +237,79 @@ const products = await payload.find({
 })
 ```
 
-No HTTP requests. No serialization overhead. Type-safe results.
-
-### Tailwind v4 CSS-First
-
-Tailwind v4 moved configuration from JavaScript to CSS. The entire theme is defined in `src/styles/globals.css` using `@theme` blocks:
-
-```css
-@theme {
-  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
-  --radius-lg: 0.5rem;
-  --animate-accordion-down: accordion-down 200ms ease-out;
-}
-```
-
-No `tailwind.config.js`. No PostCSS plugins for class sorting (Prettier handles that). Smaller build output.
-
-### Semantic Color Tokens
-
-The project uses CSS variable-based color tokens from shadcn/ui. Components use semantic names like `bg-background`, `text-foreground`, `border-border` — never raw colors like `bg-white` or `text-gray-900`. This makes dark mode work automatically and keeps the visual language consistent.
-
 ### React Compiler
 
-The React Compiler is enabled via `reactCompiler: true` in `next.config.ts`. It automatically memoizes components, hooks, and expressions at build time. This eliminates the need for `useMemo`, `useCallback`, and `React.memo` — all three are banned by ESLint and will fail the linter if used. The codebase uses plain JavaScript patterns and trusts the compiler to optimize them.
+The React Compiler is enabled. Manual memoization (`useMemo`, `useCallback`, `React.memo`) is banned — ESLint enforces this. Write plain code and the compiler optimizes it.
 
-### Error Monitoring (Sentry)
+### React 19 Patterns
 
-[Sentry](https://sentry.io/) is integrated across all three runtimes (server, edge, client) but is **opt-in** — it only activates when `NEXT_PUBLIC_SENTRY_DSN` is set. The integration uses Next.js instrumentation files (`instrumentation.ts` for server/edge, `instrumentation-client.ts` for the browser) and a global error boundary (`global-error.tsx`) to capture unhandled React errors. Source maps are uploaded automatically during production builds when `SENTRY_AUTH_TOKEN` is present. Session Replay is enabled in the client config for debugging production issues.
+- `use()` replaces `useContext()` (can be called conditionally)
+- `ref` is a regular prop (no `forwardRef`)
+- `useActionState` + `useFormStatus` for form handling
+- `useOptimistic` for instant UI feedback
 
-### Draft Mode & Live Preview
+### Type-Safe Everything
 
-Content editors can preview unpublished changes using Next.js Draft Mode. The `/preview` route validates a secret, authenticates via PayloadCMS, enables draft mode, and redirects to the content URL. The `/exit-preview` route disables draft mode. A `RefreshRouteOnSave` component listens for PayloadCMS admin save events and automatically refreshes the page, giving editors a live preview experience without manually reloading.
+- Environment variables validated at build time (Zod schemas)
+- PayloadCMS generates TypeScript types from collection configs
+- JSON-LD structured data uses `schema-dts` types
+- ESLint enforces naming conventions, import order, and architecture rules
 
-### Structured Data (JSON-LD)
+### Performance
 
-Type-safe JSON-LD structured data is generated using helper functions in `src/lib/structured-data.ts` and rendered via a `JsonLd` component. The helpers use [`schema-dts`](https://github.com/google/schema-dts) TypeScript types to ensure schema validity. Available schemas: `Organization`, `WebSite` (with `SearchAction`), `BreadcrumbList`, `Article`, and `FAQPage`. Organization and website schemas are rendered site-wide from the root layout; page-specific schemas are added per-route.
+- Images: `next/image` with AVIF/WebP, blur placeholders, explicit dimensions
+- Fonts: `next/font` with swap display, fallback adjustment
+- Animations: GPU-accelerated, respects `prefers-reduced-motion`
+- Bundle: Dynamic imports for components > 50KB, no barrel imports
+- Caching: ISR with configurable revalidation, on-demand via webhooks
+- Streaming: Suspense boundaries with skeleton loading states
 
-### Analytics
+## Code Quality
 
-[Vercel Analytics](https://vercel.com/analytics) and [Vercel Speed Insights](https://vercel.com/docs/speed-insights) are installed in the frontend locale layout. Analytics tracks page views, custom events, and Web Vitals. Speed Insights provides Real User Monitoring with Core Web Vitals breakdown. Both are zero-config on Vercel and no-ops in local development.
+The starter enforces strict code quality through automation — not documentation:
 
-### i18n from Day One
+- **ESLint** enforces file size limits (< 400 lines), bans deprecated React patterns, prevents barrel imports, and requires naming conventions
+- **Pre-commit hooks** run ESLint, Prettier, and TypeScript type checking on staged files
+- **Pre-push hooks** run tests and dead code detection (knip)
+- **Conventional commits** enforced by commitlint
+- **CI pipeline** runs lint, type-check, test, build, and Lighthouse on every PR
 
-The routing structure uses `[locale]` as the first path segment (`/en/products`, `/en/about`). Even though the site is English-only right now, adding French, German, or any other language is a config change + translation file, not a restructuring effort.
-
-## Performance Targets
-
-The project is architected for perfect Lighthouse scores:
-
-| Metric         | Target | Strategy                                                           |
-| -------------- | ------ | ------------------------------------------------------------------ |
-| Performance    | 100    | Server Components, image optimization, font preloading, Turbopack  |
-| Accessibility  | 100    | jsx-a11y ESLint plugin, semantic HTML, ARIA attributes, skip links |
-| Best Practices | 100    | Security headers, HTTPS, no deprecated APIs                        |
-| SEO            | 100    | Structured metadata, canonical URLs, OpenGraph, robots.txt         |
-
-Key implementation details:
-
-- All images use `next/image` with explicit dimensions and `sizes` attributes
-- Fonts loaded via `next/font` with `display: swap` and fallback adjustment
-- Animations respect `prefers-reduced-motion`
-- Components > 50KB are dynamically imported
-- No barrel file exports (tree-shaking friendly)
-- Suspense streaming with `loading.tsx` skeletons prevents layout shifts during navigation
-- Content Security Policy headers configured in `next.config.ts`
-- Lighthouse CI runs on every PR to `main` (3 runs, asserts ≥95% on all four categories)
+See `AGENTS.md` for the complete coding standards and architecture rules.
 
 ## Deployment
 
-The project is designed for Vercel:
+Optimized for Vercel:
 
-- **Database**: Vercel Postgres (PostgreSQL 16)
-- **Media storage**: Vercel Blob
-- **Build**: Turbopack
-- **CDN**: Vercel Edge Network with automatic static optimization
-- **Analytics**: Vercel Analytics + Speed Insights (auto-enabled on Vercel)
-- **Error monitoring**: Sentry source maps uploaded automatically during build (when `SENTRY_AUTH_TOKEN` is set)
+1. Connect your repository to Vercel
+2. Set environment variables in the Vercel dashboard
+3. Deploy — `pnpm build` handles everything
 
-To deploy, connect the repository to Vercel and set the environment variables listed in "Getting Started". The `pnpm build` command handles everything else. Sentry and analytics activate automatically on Vercel when their respective env vars are configured.
+**Infrastructure:**
 
-## Spec Documents
+- Database: Vercel Postgres (or any PostgreSQL)
+- Media: Vercel Blob (or any S3-compatible storage)
+- CDN: Vercel Edge Network
+- Analytics: Vercel Analytics + Speed Insights (auto-enabled)
+- Errors: Sentry (opt-in via `NEXT_PUBLIC_SENTRY_DSN`)
 
-Detailed architecture decisions and requirements are documented in `docs/specs/`:
+## Documentation
 
-| Document              | Description                                    |
-| --------------------- | ---------------------------------------------- |
-| `PRD.md`              | Product requirements and content architecture  |
-| `TECH_SPEC.md`        | Architecture diagrams and technical decisions  |
-| `PERFORMANCE_SPEC.md` | Lighthouse 100/100 strategy and implementation |
-| `CODING_STANDARDS.md` | Code style, naming, and convention rules       |
-| `FOUNDATION_SETUP.md` | Step-by-step foundation setup guide            |
+| File              | Description                                                                                                     |
+| ----------------- | --------------------------------------------------------------------------------------------------------------- |
+| `AGENTS.md`       | Complete AI development guide — architecture rules, coding standards, React 19 patterns, PayloadCMS conventions |
+| `ARCHITECTURE.md` | Technical architecture deep-dive — system design, component hierarchy, caching strategy, database schema        |
+| `CLAUDE.md`       | Quick-reference for Claude Code / AI assistants                                                                 |
 
-## AI Development
+## Contributing
 
-This project includes `AGENTS.md` and `CLAUDE.md` files that provide context for AI-assisted development. These files document architecture rules, coding conventions, and project-specific constraints that AI tools should follow when making changes.
+1. Fork the repository
+2. Create a feature branch: `git checkout -b feature/your-feature`
+3. Make your changes following the conventions in `AGENTS.md`
+4. Commit with conventional commits: `git commit -m "feat: add your feature"`
+5. Push and open a pull request
+
+Pre-commit hooks will automatically lint, format, and type-check your code.
 
 ## License
 
-Private. All rights reserved.
+MIT License — see [LICENSE](LICENSE) for details.
