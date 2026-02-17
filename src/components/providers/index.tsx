@@ -1,6 +1,7 @@
 'use client'
 
 import { NextIntlClientProvider } from 'next-intl'
+import { NuqsAdapter } from 'nuqs/adapters/next/app'
 
 import { TooltipProvider } from '@/components/ui/tooltip'
 
@@ -19,9 +20,11 @@ export function Providers({ children, locale, messages }: ProvidersProps) {
   return (
     <NextIntlClientProvider locale={locale} messages={messages}>
       <ThemeProvider>
-        <TooltipProvider>
-          <MotionProvider>{children}</MotionProvider>
-        </TooltipProvider>
+        <NuqsAdapter>
+          <TooltipProvider>
+            <MotionProvider>{children}</MotionProvider>
+          </TooltipProvider>
+        </NuqsAdapter>
       </ThemeProvider>
     </NextIntlClientProvider>
   )
