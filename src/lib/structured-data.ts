@@ -1,4 +1,4 @@
-import { env } from '@/lib/env'
+import { siteConfig } from '@/lib/site-config'
 
 import type {
   WithContext,
@@ -9,17 +9,15 @@ import type {
   FAQPage,
 } from 'schema-dts'
 
-const BASE_URL = env.NEXT_PUBLIC_SITE_URL
-
 export function organizationJsonLd(): WithContext<Organization> {
   return {
     '@context': 'https://schema.org',
     '@type': 'Organization',
-    name: 'Scorechain',
-    url: BASE_URL,
-    logo: `${BASE_URL}/logo.png`,
-    description: 'Blockchain analytics and compliance platform',
-    sameAs: ['https://www.linkedin.com/company/scorechain', 'https://x.com/scorechain'],
+    name: siteConfig.name,
+    url: siteConfig.url,
+    logo: `${siteConfig.url}${siteConfig.logo}`,
+    description: siteConfig.description,
+    sameAs: Object.values(siteConfig.social),
   }
 }
 
@@ -27,8 +25,8 @@ export function websiteJsonLd(): WithContext<WebSite> {
   return {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
-    name: 'Scorechain',
-    url: BASE_URL,
+    name: siteConfig.name,
+    url: siteConfig.url,
   }
 }
 
@@ -42,7 +40,7 @@ export function breadcrumbJsonLd(
       '@type': 'ListItem',
       position: index + 1,
       name: item.name,
-      item: `${BASE_URL}${item.path}`,
+      item: `${siteConfig.url}${item.path}`,
     })),
   }
 }
@@ -67,10 +65,10 @@ export function articleJsonLd({
     '@type': 'Article',
     headline: title,
     description,
-    url: `${BASE_URL}${path}`,
+    url: `${siteConfig.url}${path}`,
     datePublished,
     dateModified: dateModified ?? datePublished,
-    image: image ?? `${BASE_URL}/og-default.jpg`,
+    image: image ?? `${siteConfig.url}${siteConfig.ogImage}`,
     author: organizationJsonLd(),
     publisher: organizationJsonLd(),
   }

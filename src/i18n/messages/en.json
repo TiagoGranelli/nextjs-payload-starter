@@ -1,15 +1,13 @@
 {
   "common": {
     "navigation": {
-      "products": "Products",
-      "services": "Services",
-      "customers": "Customers",
-      "partners": "Partners",
+      "home": "Home",
+      "about": "About",
       "blog": "Blog",
-      "resources": "Resources"
+      "contact": "Contact"
     },
     "actions": {
-      "bookDemo": "Book a Demo",
+      "getStarted": "Get Started",
       "learnMore": "Learn More",
       "contactUs": "Contact Us"
     },
@@ -20,13 +18,13 @@
     }
   },
   "metadata": {
-    "title": "Scorechain - Blockchain Analytics & Compliance",
-    "description": "Streamline your digital assets compliance with Scorechain's blockchain analytics platform."
+    "title": "Acme Corp - A modern web experience",
+    "description": "Build something amazing with Next.js and PayloadCMS."
   },
   "home": {
     "hero": {
-      "title": "Blockchain Analytics & Compliance",
-      "subtitle": "Streamline your digital assets compliance"
+      "title": "Welcome to Acme Corp",
+      "subtitle": "Your hero subtitle goes here"
     }
   }
 }

@@ -9,6 +9,7 @@ import sharp from 'sharp'
 
 import { authenticated } from '@/access/authenticated'
 import { publishedOnly } from '@/access/publishedOnly'
+import { siteConfig } from '@/lib/site-config'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -103,7 +104,7 @@ export default buildConfig({
     {
       slug: 'site-settings',
       fields: [
-        { name: 'siteName', type: 'text', defaultValue: 'Scorechain' },
+        { name: 'siteName', type: 'text', defaultValue: siteConfig.name },
         { name: 'siteDescription', type: 'textarea' },
       ],
     },
@@ -111,7 +112,7 @@ export default buildConfig({
   admin: {
     importMap: { baseDir: path.resolve(dirname) },
     user: 'users',
-    meta: { titleSuffix: '- Scorechain Admin' },
+    meta: { titleSuffix: `- ${siteConfig.name} Admin` },
     livePreview: {
       breakpoints: [
         { label: 'Mobile', name: 'mobile', width: 375, height: 667 },
@@ -129,7 +130,7 @@ export default buildConfig({
       collections: ['pages'],
       uploadsCollection: 'media',
       generateTitle: ({ doc }) =>
-        `${String((doc as Record<string, unknown>)['title'] ?? '')} | Scorechain`,
+        `${String((doc as Record<string, unknown>)['title'] ?? '')} | ${siteConfig.name}`,
       generateDescription: ({ doc }) => String((doc as Record<string, unknown>)['excerpt'] ?? ''),
     }),
   ],

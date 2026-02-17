@@ -1,4 +1,4 @@
-import { env } from '@/lib/env'
+import { siteConfig } from '@/lib/site-config'
 import '@/styles/globals.css'
 
 import type { Metadata } from 'next'
@@ -6,11 +6,11 @@ import type { ReactNode } from 'react'
 
 export const metadata: Metadata = {
   title: {
-    default: 'Scorechain - Blockchain Analytics & Compliance',
-    template: '%s | Scorechain',
+    default: `${siteConfig.name} - ${siteConfig.description}`,
+    template: `%s | ${siteConfig.name}`,
   },
-  description: 'Streamline your digital assets compliance with Scorechain.',
-  metadataBase: new URL(env.NEXT_PUBLIC_SITE_URL),
+  description: siteConfig.description,
+  metadataBase: new URL(siteConfig.url),
 }
 
 export default function RootLayout({ children }: { children: ReactNode }) {

@@ -1,8 +1,6 @@
-import { env } from '@/lib/env'
+import { siteConfig } from '@/lib/site-config'
 
 import type { Metadata } from 'next'
-
-const BASE_URL = env.NEXT_PUBLIC_SITE_URL
 
 export function generatePageMetadata({
   title,
@@ -17,8 +15,8 @@ export function generatePageMetadata({
   path: string
   type?: 'website' | 'article'
 }): Metadata {
-  const url = `${BASE_URL}${path}`
-  const ogImage = image ?? `${BASE_URL}/og-default.jpg`
+  const url = `${siteConfig.url}${path}`
+  const ogImage = image ?? `${siteConfig.url}${siteConfig.ogImage}`
 
   return {
     title,
@@ -28,7 +26,7 @@ export function generatePageMetadata({
       title,
       description,
       url,
-      siteName: 'Scorechain',
+      siteName: siteConfig.name,
       type,
       images: [{ url: ogImage, width: 1200, height: 630, alt: title }],
     },
