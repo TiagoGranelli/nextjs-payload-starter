@@ -9,3 +9,6 @@ Sentry.init({
   integrations: [Sentry.replayIntegration()],
   debug: false,
 })
+
+// Required by Sentry to instrument client-side navigations in Next.js App Router
+export const onRouterTransitionStart = Sentry.captureRouterTransitionStart
