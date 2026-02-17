@@ -339,8 +339,7 @@ export const Products: CollectionConfig = {
     "strict": true,
     "noUncheckedIndexedAccess": true,
     "noImplicitOverride": true,
-    "noPropertyAccessFromIndexSignature": true,
-    "exactOptionalPropertyTypes": false,
+    "noPropertyAccessFromIndexSignature": false,
     "forceConsistentCasingInFileNames": true,
 
     "esModuleInterop": true,
@@ -356,21 +355,19 @@ export const Products: CollectionConfig = {
     "baseUrl": ".",
     "paths": {
       "@/*": ["./src/*"],
-      "@/components/*": ["./src/components/*"],
-      "@/lib/*": ["./src/lib/*"],
-      "@/hooks/*": ["./src/hooks/*"],
-      "@/types/*": ["./src/types/*"],
-      "@/collections/*": ["./src/collections/*"],
-      "@/globals/*": ["./src/globals/*"],
-      "@/access/*": ["./src/access/*"],
-      "@/i18n/*": ["./src/i18n/*"],
       "@payload-config": ["./payload.config.ts"]
     },
 
     "plugins": [{ "name": "next" }]
   },
-  "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts"],
-  "exclude": ["node_modules", ".next", "dist", "remotion.config.ts"]
+  "include": [
+    "next-env.d.ts",
+    "**/*.ts",
+    "**/*.tsx",
+    ".next/types/**/*.ts",
+    ".next/dev/types/**/*.ts"
+  ],
+  "exclude": ["node_modules", ".next", "dist"]
 }
 ```
 
@@ -611,15 +608,20 @@ export default getRequestConfig(async ({ requestLocale }) => {
   }
 })
 
-// src/middleware.ts
+// src/proxy.ts (Next.js 16 — renamed from middleware.ts)
 import createMiddleware from 'next-intl/middleware'
-import { locales, defaultLocale } from '@/i18n/config'
 
-export default createMiddleware({
+import { defaultLocale, locales } from '@/i18n/config'
+
+const intlMiddleware = createMiddleware({
   locales,
   defaultLocale,
   localePrefix: 'as-needed', // No /en/ prefix for default locale
 })
+
+export function proxy(request: import('next/server').NextRequest) {
+  return intlMiddleware(request)
+}
 
 export const config = {
   matcher: ['/((?!api|_next|_vercel|admin|.*\\..*).*)'],

@@ -81,12 +81,11 @@ Rebuild the Scorechain corporate website (www.scorechain.com) from a Webflow-bas
 
 | Technology                      | Version | Purpose                         |
 | ------------------------------- | ------- | ------------------------------- |
-| ESLint                          | 10.x    | Linting (flat config)           |
+| ESLint                          | 9.x     | Linting (flat config)           |
 | @typescript-eslint/\*           | latest  | TypeScript ESLint integration   |
 | eslint-plugin-react             | latest  | React-specific rules            |
 | eslint-plugin-jsx-a11y          | latest  | Accessibility linting           |
 | eslint-plugin-import-x          | latest  | Import order/validation         |
-| eslint-plugin-tailwindcss       | latest  | Tailwind class linting          |
 | Prettier                        | 3.8.x   | Code formatting                 |
 | prettier-plugin-tailwindcss     | latest  | Tailwind class sorting          |
 | Husky                           | 9.x     | Git hooks                       |

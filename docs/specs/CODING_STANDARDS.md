@@ -16,7 +16,7 @@ All strict flags are enabled. Zero tolerance for type safety shortcuts.
   "strict": true,
   "noUncheckedIndexedAccess": true,
   "noImplicitOverride": true,
-  "noPropertyAccessFromIndexSignature": true
+  "noPropertyAccessFromIndexSignature": false
 }
 ```
 
@@ -436,7 +436,6 @@ import react from 'eslint-plugin-react'
 import reactHooks from 'eslint-plugin-react-hooks'
 import jsxA11y from 'eslint-plugin-jsx-a11y'
 import importX from 'eslint-plugin-import-x'
-import tailwindcss from 'eslint-plugin-tailwindcss'
 import nextPlugin from '@next/eslint-plugin-next'
 
 export default tseslint.config(
@@ -469,9 +468,6 @@ export default tseslint.config(
   // Imports
   importX.flatConfigs.recommended,
   importX.flatConfigs.typescript,
-
-  // Tailwind
-  ...tailwindcss.configs['flat/recommended'],
 
   // Next.js
   { plugins: { '@next/next': nextPlugin }, rules: nextPlugin.configs.recommended.rules },
