@@ -1,4 +1,4 @@
 {
   "extends": "./tsconfig.json",
-  "exclude": ["node_modules", ".next", "dist", "src/components/ui/**", "src/hooks/use-mobile.ts"]
+  "exclude": ["node_modules", ".next", "dist", "src/components/ui/**"]
 }

@@ -18,7 +18,6 @@ export default tseslint.config(
       'lint-staged.config.mjs',
       'src/app/(payload)/**',
       'src/components/ui/**',
-      'src/hooks/use-mobile.ts',
       'tests/**',
     ],
   },
