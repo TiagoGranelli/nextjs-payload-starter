@@ -1,9 +1,14 @@
 import { vercelPostgresAdapter } from '@payloadcms/db-vercel-postgres'
+import { seoPlugin } from '@payloadcms/plugin-seo'
 import { lexicalEditor } from '@payloadcms/richtext-lexical'
+import { vercelBlobStorage } from '@payloadcms/storage-vercel-blob'
 import path from 'path'
 import { fileURLToPath } from 'url'
 import { buildConfig } from 'payload'
 import sharp from 'sharp'
+
+import { authenticated } from '@/access/authenticated'
+import { publishedOnly } from '@/access/publishedOnly'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -19,6 +24,12 @@ export default buildConfig({
     {
       slug: 'users',
       auth: true,
+      access: {
+        read: authenticated,
+        create: authenticated,
+        update: authenticated,
+        delete: authenticated,
+      },
       fields: [
         { name: 'name', type: 'text' },
         { name: 'role', type: 'select', options: ['admin', 'editor'], defaultValue: 'editor' },
@@ -29,13 +40,25 @@ export default buildConfig({
       upload: {
         mimeTypes: ['image/*', 'video/*', 'application/pdf'],
       },
+      access: {
+        read: () => true,
+        create: authenticated,
+        update: authenticated,
+        delete: authenticated,
+      },
       fields: [{ name: 'alt', type: 'text', required: true }],
     },
     {
       slug: 'pages',
       admin: { useAsTitle: 'title', group: 'Content' },
+      access: {
+        read: publishedOnly,
+        create: authenticated,
+        update: authenticated,
+        delete: authenticated,
+      },
       fields: [
-        { name: 'title', type: 'text', required: true },
+        { name: 'title', type: 'text', required: true, localized: true },
         {
           name: 'slug',
           type: 'text',
@@ -43,7 +66,7 @@ export default buildConfig({
           unique: true,
           admin: { position: 'sidebar' },
         },
-        { name: 'content', type: 'richText' },
+        { name: 'content', type: 'richText', localized: true },
         {
           name: 'status',
           type: 'select',
@@ -55,6 +78,7 @@ export default buildConfig({
           admin: { position: 'sidebar' },
         },
       ],
+      versions: { drafts: { autosave: { interval: 300 } } },
     },
   ],
   globals: [
@@ -71,9 +95,27 @@ export default buildConfig({
     user: 'users',
     meta: { titleSuffix: '- Scorechain Admin' },
   },
-  secret: process.env['PAYLOAD_SECRET'] ?? 'CHANGE-ME-IN-PRODUCTION-PLEASE',
+  plugins: [
+    vercelBlobStorage({
+      collections: { media: true },
+      token: process.env['BLOB_READ_WRITE_TOKEN'] ?? '',
+    }),
+    seoPlugin({
+      collections: ['pages'],
+      uploadsCollection: 'media',
+      generateTitle: ({ doc }) =>
+        `${String((doc as Record<string, unknown>)['title'] ?? '')} | Scorechain`,
+      generateDescription: ({ doc }) => String((doc as Record<string, unknown>)['excerpt'] ?? ''),
+    }),
+  ],
+  secret: process.env['PAYLOAD_SECRET'] ?? '',
   typescript: {
     outputFile: path.resolve(dirname, 'src/types/payload-types.ts'),
   },
   sharp,
+  localization: {
+    locales: [{ label: 'English', code: 'en' }],
+    defaultLocale: 'en',
+    fallback: true,
+  },
 })
