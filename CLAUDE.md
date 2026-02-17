@@ -39,6 +39,43 @@ Deployed to **Vercel**. Content managed via **PayloadCMS admin panel**.
 - NEVER use: `as any`, `@ts-ignore`, `@ts-expect-error`
 - Use `type` imports: `import type { X } from '...'`
 
+### React Compiler (No Manual Memoization)
+
+React Compiler is enabled (`reactCompiler: true` in `next.config.ts`). It handles all memoization automatically.
+
+- **BANNED**: `React.memo()`, `useMemo()`, `useCallback()`, `React.lazy()`
+- Just write plain code — the compiler optimizes it
+- Use `next/dynamic` instead of `React.lazy()` for code splitting
+
+### React 19 Patterns (MANDATORY)
+
+- `use(Context)` instead of `useContext(Context)`
+- `ref` as a regular prop — no `forwardRef`
+- `useActionState` + `useFormStatus` for form handling
+- `useOptimistic` for instant UI feedback
+- `defaultProps` → JavaScript default parameters
+- See `AGENTS.md` → "React 19 Rules" for full examples
+
+### File Size and Single Responsibility
+
+- Every file must be **< 400 lines** — no exceptions
+- Every component does **ONE thing**: data fetching OR state+interaction OR rendering
+- Data fetching → Server Component (page/layout)
+- State + interaction → Client Component (leaf)
+- Pure rendering → Separate component file
+- Business logic → `src/lib/`; hooks → `src/hooks/`
+
+### State Management
+
+- **PayloadCMS Local API** — all CMS data (Server Components)
+- **nuqs** — URL state (filters, pagination, tabs, search)
+- **next-themes** — light/dark mode
+- **react-hook-form** — complex forms
+- **useState** — ephemeral UI (modals, toggles)
+- **React Context** — cross-component state (infrequent changes only)
+- **NOT USED**: Zustand, Jotai, Redux, TanStack Query (overkill for content site)
+- Never duplicate server data in client state — pass as props from Server Components
+
 ### Components
 
 - Server Components by default (no `'use client'` unless needed)

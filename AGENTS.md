@@ -27,6 +27,8 @@
 | i18n            | next-intl                    | 4.x     |
 | Theme           | next-themes                  | latest  |
 | Forms           | react-hook-form + zod        | latest  |
+| URL State       | nuqs                         | 2.x     |
+| Compiler        | React Compiler               | 1.0.x   |
 | Package Manager | pnpm                         | 10.x    |
 | Hosting         | Vercel                       | -       |
 
@@ -192,6 +194,233 @@ Example of an acceptable suppression (only after human approval):
 - `className` prop on all visual components (for composability)
 - Use `cn()` to merge parent className with component classes
 - Render `null` for empty states, not empty fragments
+
+### File Size and Single Responsibility (MANDATORY)
+
+**Every file must be under 400 lines.** No exceptions. If a file approaches this limit, it is doing too much and must be split.
+
+**Every component must do ONE thing.** A component that fetches data, manages state, AND renders UI is a violation. Split it:
+
+```typescript
+// WRONG: One component doing everything
+function ProductPage() {
+  const [filters, setFilters] = useState(...)       // State management
+  const products = await getProducts(filters)        // Data fetching
+  return (                                           // Rendering
+    <div>
+      <FilterBar filters={filters} onChange={setFilters} />
+      {products.map(p => <ProductCard key={p.id} product={p} />)}
+    </div>
+  )
+}
+
+// CORRECT: Separated concerns
+// src/app/(frontend)/[locale]/products/page.tsx — Data fetching (Server Component)
+async function ProductsPage({ searchParams }) {
+  const filters = parseFilters(await searchParams)
+  const products = await getProducts(filters)
+  return <ProductsView products={products} initialFilters={filters} />
+}
+
+// src/components/products/ProductsView.tsx — Rendering + state (Client Component)
+'use client'
+function ProductsView({ products, initialFilters }) {
+  const [filters, setFilters] = useQueryStates(filterParsers)
+  return (
+    <>
+      <FilterBar filters={filters} onChange={setFilters} />
+      <ProductGrid products={products} />
+    </>
+  )
+}
+
+// src/components/products/ProductGrid.tsx — Pure rendering
+function ProductGrid({ products }) {
+  return products.map(p => <ProductCard key={p.id} product={p} />)
+}
+```
+
+**Splitting rules:**
+
+- **Data fetching** → Server Component (page or layout)
+- **State + interaction** → Client Component (leaf)
+- **Pure rendering** → Server or Client Component (separate file)
+- **Business logic** → Utility function in `src/lib/`
+- **Custom hooks** → `src/hooks/` (one hook per file)
+
+---
+
+## React 19 Rules (MANDATORY)
+
+React Compiler is enabled (`reactCompiler: true` in `next.config.ts`). This changes how we write React code.
+
+### React Compiler — No Manual Memoization
+
+The React Compiler automatically memoizes components, hooks, and expressions. Manual memoization is **BANNED**.
+
+- **BANNED**: `React.memo()` — the compiler handles component memoization
+- **BANNED**: `useMemo()` — the compiler detects and memoizes expensive computations
+- **BANNED**: `useCallback()` — the compiler stabilizes function references automatically
+- **BANNED**: `React.lazy()` — use `next/dynamic` for code splitting instead
+
+```typescript
+// WRONG: Manual memoization (unnecessary with React Compiler)
+const filteredItems = useMemo(() => items.filter(i => i.active), [items])
+const handleClick = useCallback(() => setOpen(true), [])
+const MemoizedCard = React.memo(ProductCard)
+
+// CORRECT: Just write plain code — the compiler optimizes it
+const filteredItems = items.filter(i => i.active)
+const handleClick = () => { setOpen(true) }
+function ProductCard({ product }: ProductCardProps) { ... }
+```
+
+### `use()` Hook — Replaces useContext and Enables Suspense Data Reading
+
+```typescript
+// WRONG: Old pattern
+import { useContext } from 'react'
+const theme = useContext(ThemeContext)
+
+// CORRECT: React 19 use() hook
+import { use } from 'react'
+const theme = use(ThemeContext)
+
+// CORRECT: Reading promises with Suspense
+function Comments({ commentsPromise }: { commentsPromise: Promise<Comment[]> }) {
+  const comments = use(commentsPromise) // Suspends until resolved
+  return comments.map(c => <CommentCard key={c.id} comment={c} />)
+}
+```
+
+### `ref` as a Prop — No More forwardRef
+
+```typescript
+// WRONG: Old forwardRef pattern
+const Input = forwardRef<HTMLInputElement, InputProps>((props, ref) => {
+  return <input ref={ref} {...props} />
+})
+
+// CORRECT: React 19 — ref is just a prop
+function Input({ ref, ...props }: InputProps & { ref?: React.Ref<HTMLInputElement> }) {
+  return <input ref={ref} {...props} />
+}
+```
+
+### Form Actions — useActionState and useFormStatus
+
+```typescript
+// Server action (in a separate file or inline with 'use server')
+async function submitForm(prevState: FormState, formData: FormData): Promise<FormState> {
+  'use server'
+  const email = formData.get('email') as string
+  // ... validate and process
+  return { success: true, message: 'Submitted!' }
+}
+
+// Client component using the action
+'use client'
+import { useActionState } from 'react'
+import { useFormStatus } from 'react-dom'
+
+function ContactForm() {
+  const [state, formAction] = useActionState(submitForm, { success: false, message: '' })
+  return (
+    <form action={formAction}>
+      <input name="email" type="email" required />
+      <SubmitButton />
+      {state.message && <p>{state.message}</p>}
+    </form>
+  )
+}
+
+function SubmitButton() {
+  const { pending } = useFormStatus()
+  return <Button type="submit" disabled={pending}>{pending ? 'Sending...' : 'Submit'}</Button>
+}
+```
+
+### useOptimistic — Instant UI Feedback
+
+```typescript
+'use client'
+import { useOptimistic } from 'react'
+
+function LikeButton({ initialCount, onLike }: { initialCount: number; onLike: () => Promise<number> }) {
+  const [optimisticCount, setOptimisticCount] = useOptimistic(initialCount)
+
+  async function handleLike() {
+    setOptimisticCount(prev => prev + 1) // Instant UI update
+    await onLike()                        // Server confirms
+  }
+
+  return <Button onClick={handleLike}>Likes: {optimisticCount}</Button>
+}
+```
+
+### Deprecated Patterns — Do NOT Use
+
+| Deprecated        | Replacement                   |
+| ----------------- | ----------------------------- |
+| `useContext(Ctx)` | `use(Ctx)`                    |
+| `forwardRef`      | `ref` as a prop               |
+| `React.memo()`    | React Compiler handles it     |
+| `useMemo()`       | React Compiler handles it     |
+| `useCallback()`   | React Compiler handles it     |
+| `React.lazy()`    | `next/dynamic`                |
+| String refs       | Callback or object refs       |
+| `defaultProps`    | JavaScript default parameters |
+
+---
+
+## State Management
+
+### Philosophy
+
+This is a **content-heavy marketing site**, not a SaaS app. Most pages are Server Components rendering CMS data. Client state is minimal and localized. The state management strategy reflects this:
+
+| State Type     | Tool                 | When to Use                                        |
+| -------------- | -------------------- | -------------------------------------------------- |
+| Server data    | PayloadCMS Local API | All CMS content — fetch in Server Components       |
+| URL state      | `nuqs`               | Filters, pagination, tabs, search — shareable URLs |
+| Theme          | `next-themes`        | Light/dark mode toggle                             |
+| Form state     | `react-hook-form`    | Complex forms with validation                      |
+| Transient UI   | `useState`           | Modals, dropdowns, local toggle state              |
+| Shared context | React Context        | Cross-component state within a subtree             |
+
+### What We Do NOT Use (and Why)
+
+- **Zustand/Jotai/Redux** — Overkill. This site has no complex client state graphs. Server Components handle data, forms handle input, URL handles navigation state.
+- **TanStack Query** — Unnecessary. PayloadCMS Local API gives us server-side data fetching with zero network overhead. No client-side cache to manage.
+
+### URL State with nuqs
+
+All user-facing state that should survive page refresh or be shareable belongs in the URL:
+
+```typescript
+'use client'
+import { useQueryState, parseAsString, parseAsInteger } from 'nuqs'
+
+function ProductFilters() {
+  const [category, setCategory] = useQueryState('category', parseAsString)
+  const [page, setPage] = useQueryState('page', parseAsInteger.withDefault(1))
+
+  return (
+    <>
+      <Select value={category} onValueChange={setCategory} />
+      <Pagination page={page} onPageChange={setPage} />
+    </>
+  )
+}
+```
+
+### Rules
+
+- **URL state** for anything the user should be able to bookmark or share (filters, pagination, search, tabs)
+- **useState** for ephemeral UI state (modal open/close, dropdown visibility)
+- **React Context** only when state must be shared across a component subtree AND it changes infrequently
+- **NEVER** create a global store for data that could be fetched in a Server Component
+- **NEVER** duplicate server data in client state — pass it as props from Server Components
 
 ---
 
