@@ -1,0 +1,42 @@
+import type { KnipConfig } from 'knip'
+
+const config: KnipConfig = {
+  ignore: [
+    'src/components/ui/**',
+    'src/app/(payload)/**',
+    'src/components/motion/FadeIn.tsx',
+    'src/components/remotion/RemotionPlayer.tsx',
+    'src/lib/animations.ts',
+    'src/lib/metadata.ts',
+    'src/hooks/use-mobile.ts',
+  ],
+  ignoreExportsUsedInFile: {
+    type: true,
+  },
+  ignoreDependencies: [
+    '@remotion/cli',
+    '@base-ui/react',
+    '@hookform/resolvers',
+    '@radix-ui/react-icons',
+    '@remotion/player',
+    'cmdk',
+    'date-fns',
+    'embla-carousel-react',
+    'input-otp',
+    'lucide-react',
+    'react-day-picker',
+    'react-hook-form',
+    'react-resizable-panels',
+    'recharts',
+    'remotion',
+    'sonner',
+    'vaul',
+    'zod',
+    '@next/bundle-analyzer',
+    '@testing-library/react',
+    '@testing-library/user-event',
+  ],
+  ignoreBinaries: ['only-allow'],
+}
+
+export default config
