@@ -1,0 +1,159 @@
+# Claude Code Instructions - Scorechain Project
+
+> Project-specific instructions for Claude Code. Read AGENTS.md for full technical context.
+
+---
+
+## Project Context
+
+This is the **Scorechain corporate website** — a blockchain analytics & compliance company.
+Built with **Next.js 16 + PayloadCMS 3 + Tailwind v4 + shadcn/ui**.
+Deployed to **Vercel**. Content managed via **PayloadCMS admin panel**.
+
+**This is a content-heavy marketing site, NOT a SaaS app.**
+
+---
+
+## Before Making Any Change
+
+1. Read `AGENTS.md` for architecture rules and conventions
+2. Check `docs/specs/CODING_STANDARDS.md` for style guide
+3. Check existing patterns in `src/` before creating new ones
+4. Verify the change aligns with the project architecture
+
+---
+
+## Critical Rules
+
+### Error Suppression (ZERO TOLERANCE)
+
+- **NEVER** add `eslint-disable`, `@ts-ignore`, `@ts-expect-error`, or `@ts-nocheck`
+- **NEVER** use `as any` or unsafe type assertions to bypass errors
+- **NEVER** change ESLint rules from `error` to `warn`/`off` to make code pass
+- If an error is genuinely unfixable: **STOP**, explain why, propose the suppression, and **WAIT for human approval** before adding it
+- See `AGENTS.md` → "Zero Tolerance for Suppressed Errors" for the full policy
+
+### TypeScript
+
+- `strict: true` — zero tolerance for type safety shortcuts
+- NEVER use: `as any`, `@ts-ignore`, `@ts-expect-error`
+- Use `type` imports: `import type { X } from '...'`
+
+### Components
+
+- Server Components by default (no `'use client'` unless needed)
+- Named exports for components, default exports for pages
+- Always accept `className` prop on visual components
+- Use `cn()` from `@/lib/utils` for class merging
+
+### Styling
+
+- Semantic tokens ONLY: `bg-background`, `text-foreground`, `border-border`
+- NEVER raw colors: `bg-white`, `text-black`, `bg-gray-100`
+- Mobile-first responsive design
+- Tailwind v4 CSS-first config (no `tailwind.config.js`)
+
+### Data Fetching
+
+- PayloadCMS Local API in Server Components (direct DB access)
+- `Promise.all()` for parallel fetches (no waterfalls)
+- NEVER fetch `/api/...` from Server Components
+
+### Animations
+
+- ALWAYS check `useReducedMotion()`
+- Only animate `transform` and `opacity`
+- Duration: 150-300ms (never > 400ms for UI)
+- Use constants from `@/lib/animations`
+
+### Performance
+
+- `next/image` for ALL images (never `<img>`)
+- `next/font` for ALL fonts (never `<link>`)
+- Dynamic import for components > 50KB
+- NO barrel imports — import from specific files
+- NO `console.log` in production code
+
+### PayloadCMS
+
+- Collections in `src/collections/` (one file per collection)
+- Globals in `src/globals/`
+- Reusable fields in `src/payload/fields/`
+- Access control in `src/access/`
+- Always use `localized: true` on content fields
+
+### i18n
+
+- UI strings from `src/i18n/messages/en.json`
+- CMS content uses PayloadCMS localization
+- Use `useTranslations()` (client) or `getTranslations()` (server)
+
+### Git
+
+- Conventional commits: `feat:`, `fix:`, `chore:`, `docs:`, etc.
+- Pre-commit hooks auto-run lint + format
+- Branch naming: `feature/SC-xxx`, `fix/SC-xxx`
+
+---
+
+## File Locations
+
+| What                 | Where                                        |
+| -------------------- | -------------------------------------------- |
+| Pages/Routes         | `src/app/(frontend)/[locale]/`               |
+| PayloadCMS Admin     | `src/app/(payload)/`                         |
+| UI Components        | `src/components/ui/` (shadcn — don't modify) |
+| Layout Components    | `src/components/layout/`                     |
+| CMS Block Components | `src/components/blocks/`                     |
+| Form Components      | `src/components/forms/`                      |
+| Animation Components | `src/components/motion/`                     |
+| Hooks                | `src/hooks/`                                 |
+| Utilities            | `src/lib/`                                   |
+| Types                | `src/types/`                                 |
+| Collections          | `src/collections/`                           |
+| Globals              | `src/globals/`                               |
+| Translations         | `src/i18n/messages/`                         |
+| Tests                | `tests/`                                     |
+| Specs                | `docs/specs/`                                |
+
+---
+
+## Commands
+
+```bash
+pnpm dev            # Dev server (http://localhost:3100)
+pnpm build          # Production build
+pnpm lint           # Lint check
+pnpm lint:fix       # Auto-fix lint
+pnpm format         # Format with Prettier
+pnpm format:check   # Check formatting
+pnpm type-check     # TypeScript check
+pnpm test           # Unit tests (Vitest)
+pnpm test:e2e       # E2E tests (Playwright)
+pnpm generate:types # Regenerate PayloadCMS types
+pnpm analyze        # Bundle analysis
+```
+
+---
+
+## Environment Variables
+
+Required in `.env.local`:
+
+```
+DATABASE_URI          # PostgreSQL connection string
+PAYLOAD_SECRET        # JWT secret (32+ chars)
+BLOB_READ_WRITE_TOKEN # Vercel Blob token
+NEXT_PUBLIC_SITE_URL  # Public URL
+POSTGRES_URL          # Vercel Postgres URL
+```
+
+---
+
+## Spec Documents
+
+- `docs/specs/PRD.md` — Full project requirements
+- `docs/specs/TECH_SPEC.md` — Architecture & technical decisions
+- `docs/specs/PERFORMANCE_SPEC.md` — Lighthouse 100/100 strategy
+- `docs/specs/CODING_STANDARDS.md` — Code style & conventions
+- `docs/specs/FOUNDATION_SETUP.md` — Setup instructions
