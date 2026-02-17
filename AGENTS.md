@@ -1,13 +1,13 @@
-# Scorechain Website - AI Development Guide
+# AI Development Guide — Next.js + PayloadCMS Starter Kit
 
-> This file is the source of truth for AI-assisted development on the Scorechain website project.
+> This file is the source of truth for AI-assisted development on this project.
 > Read this FIRST before making any changes to the codebase.
 
 ---
 
 ## Project Identity
 
-**Scorechain** is a blockchain analytics and compliance platform. This is the corporate website rebuild — a content-heavy marketing and product showcase site. It is NOT a SaaS application. Think: Vercel.com, Linear.app marketing pages, Stripe.com — polished, performant, content-driven.
+This is a **production-ready starter kit** for content-driven websites, built with Next.js 16, PayloadCMS 3, React 19, and Tailwind CSS v4. It is designed for marketing sites, corporate websites, and content-heavy platforms — NOT SaaS applications. Think: Vercel.com, Linear.app marketing pages, Stripe.com — polished, performant, content-driven.
 
 ---
 
@@ -819,9 +819,9 @@ export function Providers({ children }: { children: ReactNode }) {
 ```
 main → Production
 develop → Integration
-feature/SC-xxx → Features
-fix/SC-xxx → Bug fixes
-chore/SC-xxx → Maintenance
+feature/your-feature → Features
+fix/your-fix → Bug fixes
+chore/your-task → Maintenance
 ```
 
 ### Commits (Conventional)
@@ -900,7 +900,7 @@ DATABASE_URI=postgres://...                   # Vercel Postgres connection strin
 POSTGRES_URL=postgres://...                   # Vercel Postgres URL
 PAYLOAD_SECRET=your-secret-here               # JWT encryption secret (min 32 chars)
 BLOB_READ_WRITE_TOKEN=vercel_blob_..          # Vercel Blob storage token
-NEXT_PUBLIC_SITE_URL=https://scorechain.com   # Public site URL
+NEXT_PUBLIC_SITE_URL=https://example.com       # Public site URL
 ```
 
 ### Optional Variables

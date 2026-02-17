@@ -1,4 +1,4 @@
-# Claude Code Instructions - Scorechain Project
+# Claude Code Instructions — Next.js + PayloadCMS Starter Kit
 
 > Project-specific instructions for Claude Code. Read AGENTS.md for full technical context.
 
@@ -6,11 +6,11 @@
 
 ## Project Context
 
-This is the **Scorechain corporate website** — a blockchain analytics & compliance company.
+This is a **production-ready starter kit** for content-driven websites.
 Built with **Next.js 16 + PayloadCMS 3 + Tailwind v4 + shadcn/ui**.
 Deployed to **Vercel**. Content managed via **PayloadCMS admin panel**.
 
-**This is a content-heavy marketing site, NOT a SaaS app.**
+**This is designed for content-heavy marketing sites, NOT SaaS apps.**
 
 ---
 
@@ -178,7 +178,7 @@ React Compiler is enabled (`reactCompiler: true` in `next.config.ts`). It handle
 - **CI pipeline**: lint → type-check → test → knip → format:check → security audit → build
 - **Lighthouse CI**: Runs on PRs to `main` (3 runs, asserts ≥95% all categories)
 - **Dependabot**: Weekly automated PRs for npm + GitHub Actions updates
-- Branch naming: `feature/SC-xxx`, `fix/SC-xxx`
+- Branch naming: `feature/your-feature`, `fix/your-fix`
 
 ---
 
