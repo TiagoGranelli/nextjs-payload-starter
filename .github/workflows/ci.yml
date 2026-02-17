@@ -50,7 +50,7 @@ jobs:
     needs: quality
     timeout-minutes: 15
     env:
-      PAYLOAD_SECRET: ci-test-secret-minimum-32-characters-long
+      SKIP_ENV_VALIDATION: '1'
       NEXT_PUBLIC_SITE_URL: https://scorechain.com
     steps:
       - uses: actions/checkout@v4

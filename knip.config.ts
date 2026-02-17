@@ -32,7 +32,6 @@ const config: KnipConfig = {
     'remotion',
     'sonner',
     'vaul',
-    'zod',
     '@next/bundle-analyzer',
     '@testing-library/react',
     '@testing-library/user-event',

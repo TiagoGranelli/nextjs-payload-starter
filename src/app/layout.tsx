@@ -1,7 +1,8 @@
+import { env } from '@/lib/env'
+import '@/styles/globals.css'
+
 import type { Metadata } from 'next'
 import type { ReactNode } from 'react'
-
-import '@/styles/globals.css'
 
 export const metadata: Metadata = {
   title: {
@@ -9,7 +10,7 @@ export const metadata: Metadata = {
     template: '%s | Scorechain',
   },
   description: 'Streamline your digital assets compliance with Scorechain.',
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3100'),
+  metadataBase: new URL(env.NEXT_PUBLIC_SITE_URL),
 }
 
 export default function RootLayout({ children }: { children: ReactNode }) {
