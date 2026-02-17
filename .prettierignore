@@ -1,0 +1,8 @@
+.next/
+node_modules/
+dist/
+pnpm-lock.yaml
+*.generated.*
+payload-types.ts
+next-env.d.ts
+src/components/ui/
