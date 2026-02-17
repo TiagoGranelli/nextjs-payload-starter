@@ -51,7 +51,7 @@ jobs:
     timeout-minutes: 15
     env:
       SKIP_ENV_VALIDATION: '1'
-      NEXT_PUBLIC_SITE_URL: https://scorechain.com
+      NEXT_PUBLIC_SITE_URL: https://example.com
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
