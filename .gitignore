@@ -39,3 +39,7 @@ src/types/payload-types.ts
 
 # Bundle analysis
 .next/analyze/
+
+# Sentry
+.sentryclirc
+*.sentry-build-plugin.log

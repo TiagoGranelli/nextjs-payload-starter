@@ -12,15 +12,18 @@ export const env = createEnv({
       .string()
       .min(32, 'PAYLOAD_SECRET must be at least 32 characters for secure JWT signing'),
     BLOB_READ_WRITE_TOKEN: z.string().min(1, 'BLOB_READ_WRITE_TOKEN is required'),
+    SENTRY_AUTH_TOKEN: z.string().optional(),
   },
 
   client: {
     NEXT_PUBLIC_SITE_URL: z.url('NEXT_PUBLIC_SITE_URL must be a valid URL'),
+    NEXT_PUBLIC_SENTRY_DSN: z.string().optional(),
   },
 
   // Only client vars needed here — server vars auto-resolve from process.env (Next.js >= 13.4.4)
   experimental__runtimeEnv: {
     NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL,
+    NEXT_PUBLIC_SENTRY_DSN: process.env.NEXT_PUBLIC_SENTRY_DSN,
   },
 
   emptyStringAsUndefined: true,
