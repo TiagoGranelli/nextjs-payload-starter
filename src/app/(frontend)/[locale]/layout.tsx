@@ -1,3 +1,5 @@
+import { Analytics } from '@vercel/analytics/next'
+import { SpeedInsights } from '@vercel/speed-insights/next'
 import { notFound } from 'next/navigation'
 import { hasLocale } from 'next-intl'
 import { getMessages } from 'next-intl/server'
@@ -41,6 +43,8 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
           </a>
           <main id="main-content">{children}</main>
         </Providers>
+        <Analytics />
+        <SpeedInsights />
       </body>
     </html>
   )
