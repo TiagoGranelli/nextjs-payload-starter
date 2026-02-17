@@ -9,6 +9,7 @@ const config: KnipConfig = {
     'src/lib/animations.ts',
     'src/lib/metadata.ts',
     'src/hooks/use-mobile.ts',
+    'src/components/layout/RefreshRouteOnSave.tsx',
     '.lighthouserc.cjs',
   ],
   ignoreExportsUsedInFile: {
@@ -35,6 +36,7 @@ const config: KnipConfig = {
     '@next/bundle-analyzer',
     '@testing-library/react',
     '@testing-library/user-event',
+    '@payloadcms/live-preview-react',
   ],
   ignoreBinaries: ['only-allow'],
 }

@@ -12,6 +12,7 @@ export const env = createEnv({
       .string()
       .min(32, 'PAYLOAD_SECRET must be at least 32 characters for secure JWT signing'),
     BLOB_READ_WRITE_TOKEN: z.string().min(1, 'BLOB_READ_WRITE_TOKEN is required'),
+    PREVIEW_SECRET: z.string().min(16, 'PREVIEW_SECRET must be at least 16 characters').optional(),
     SENTRY_AUTH_TOKEN: z.string().optional(),
   },
 

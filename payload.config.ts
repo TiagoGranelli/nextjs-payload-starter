@@ -50,7 +50,25 @@ export default buildConfig({
     },
     {
       slug: 'pages',
-      admin: { useAsTitle: 'title', group: 'Content' },
+      admin: {
+        useAsTitle: 'title',
+        group: 'Content',
+        livePreview: {
+          url: ({ data }) => {
+            const slug = (data as Record<string, unknown>)['slug'] as string | undefined
+            return `/en/${slug ?? ''}`
+          },
+        },
+        preview: ({ slug }) => {
+          const params = new URLSearchParams({
+            slug: slug as string,
+            collection: 'pages',
+            path: `/en/${slug as string}`,
+            previewSecret: process.env['PREVIEW_SECRET'] ?? '',
+          })
+          return `/preview?${params.toString()}`
+        },
+      },
       access: {
         read: publishedOnly,
         create: authenticated,
@@ -94,6 +112,13 @@ export default buildConfig({
     importMap: { baseDir: path.resolve(dirname) },
     user: 'users',
     meta: { titleSuffix: '- Scorechain Admin' },
+    livePreview: {
+      breakpoints: [
+        { label: 'Mobile', name: 'mobile', width: 375, height: 667 },
+        { label: 'Tablet', name: 'tablet', width: 768, height: 1024 },
+        { label: 'Desktop', name: 'desktop', width: 1440, height: 900 },
+      ],
+    },
   },
   plugins: [
     vercelBlobStorage({

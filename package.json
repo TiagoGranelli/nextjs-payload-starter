@@ -32,6 +32,7 @@
     "@base-ui/react": "^1.2.0",
     "@hookform/resolvers": "^5.2.2",
     "@payloadcms/db-vercel-postgres": "^3.76.1",
+    "@payloadcms/live-preview-react": "^3.76.1",
     "@payloadcms/next": "^3.76.1",
     "@payloadcms/plugin-seo": "^3.76.1",
     "@payloadcms/richtext-lexical": "^3.76.1",
