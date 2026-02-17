@@ -17,7 +17,7 @@ jobs:
       PAYLOAD_SECRET: ci-test-secret-minimum-32-characters-long
       NEXT_PUBLIC_SITE_URL: http://localhost:3100
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
