@@ -250,18 +250,21 @@ function ProductGrid({ products }) {
 
 ---
 
-## React 19 Rules (MANDATORY)
+## React 19 + React Compiler Rules (MANDATORY — STRICT ENFORCEMENT)
 
-React Compiler is enabled (`reactCompiler: true` in `next.config.ts`). This changes how we write React code.
+React Compiler is enabled (`reactCompiler: true` in `next.config.ts`). **Every rule in this section is non-negotiable.** Code that violates these rules must be rejected in review.
 
-### React Compiler — No Manual Memoization
+### React Compiler — No Manual Memoization (ABSOLUTE BAN)
 
-The React Compiler automatically memoizes components, hooks, and expressions. Manual memoization is **BANNED**.
+The React Compiler automatically memoizes components, hooks, and expressions. Manual memoization is **BANNED with zero exceptions**.
 
 - **BANNED**: `React.memo()` — the compiler handles component memoization
 - **BANNED**: `useMemo()` — the compiler detects and memoizes expensive computations
 - **BANNED**: `useCallback()` — the compiler stabilizes function references automatically
 - **BANNED**: `React.lazy()` — use `next/dynamic` for code splitting instead
+- **BANNED**: `import * as React from 'react'` — use named imports only
+
+If you see any of these in existing code (including shadcn/ui overrides or custom components), **remove them**. The only exception is `src/components/ui/` which is managed by the shadcn CLI and excluded from linting.
 
 ```typescript
 // WRONG: Manual memoization (unnecessary with React Compiler)
@@ -275,16 +278,25 @@ const handleClick = () => { setOpen(true) }
 function ProductCard({ product }: ProductCardProps) { ... }
 ```
 
-### `use()` Hook — Replaces useContext and Enables Suspense Data Reading
+### `use()` Hook — Replaces useContext (MANDATORY)
+
+The `use()` hook replaces `useContext()`. Unlike other hooks, `use()` CAN be called conditionally (inside if/else, loops, or after early returns). It also reads promises for Suspense-based data loading.
 
 ```typescript
-// WRONG: Old pattern
+// WRONG: Old pattern — do NOT use useContext anywhere
 import { useContext } from 'react'
 const theme = useContext(ThemeContext)
 
-// CORRECT: React 19 use() hook
+// CORRECT: React 19 use() hook — can be called conditionally
 import { use } from 'react'
 const theme = use(ThemeContext)
+
+// CORRECT: Conditional usage (unlike other hooks, this is ALLOWED)
+function UserProfile({ isLoggedIn }: { isLoggedIn: boolean }) {
+  if (!isLoggedIn) return <LoginPrompt />
+  const user = use(UserContext) // Called after early return — valid with use()
+  return <Profile user={user} />
+}
 
 // CORRECT: Reading promises with Suspense
 function Comments({ commentsPromise }: { commentsPromise: Promise<Comment[]> }) {
@@ -293,10 +305,12 @@ function Comments({ commentsPromise }: { commentsPromise: Promise<Comment[]> }) 
 }
 ```
 
-### `ref` as a Prop — No More forwardRef
+### `ref` as a Prop — No More forwardRef (ABSOLUTE BAN)
+
+`forwardRef` is deprecated in React 19. `ref` is now a regular prop. **Never use `forwardRef` in any new or modified code.**
 
 ```typescript
-// WRONG: Old forwardRef pattern
+// WRONG: Old forwardRef pattern — BANNED
 const Input = forwardRef<HTMLInputElement, InputProps>((props, ref) => {
   return <input ref={ref} {...props} />
 })
@@ -358,18 +372,72 @@ function LikeButton({ initialCount, onLike }: { initialCount: number; onLike: ()
 }
 ```
 
-### Deprecated Patterns — Do NOT Use
+### useTransition — Non-Blocking UI Updates
 
-| Deprecated        | Replacement                   |
-| ----------------- | ----------------------------- |
-| `useContext(Ctx)` | `use(Ctx)`                    |
-| `forwardRef`      | `ref` as a prop               |
-| `React.memo()`    | React Compiler handles it     |
-| `useMemo()`       | React Compiler handles it     |
-| `useCallback()`   | React Compiler handles it     |
-| `React.lazy()`    | `next/dynamic`                |
-| String refs       | Callback or object refs       |
-| `defaultProps`    | JavaScript default parameters |
+Use `useTransition` for state updates that should not block the UI (navigation, filtering large lists):
+
+```typescript
+'use client'
+import { useTransition } from 'react'
+
+function FilterPanel({ onFilterChange }: { onFilterChange: (filter: string) => void }) {
+  const [isPending, startTransition] = useTransition()
+
+  function handleChange(value: string) {
+    startTransition(() => {
+      onFilterChange(value) // Non-blocking — UI remains responsive
+    })
+  }
+
+  return (
+    <Select onValueChange={handleChange} disabled={isPending}>
+      {isPending && <Spinner />}
+    </Select>
+  )
+}
+```
+
+### useSyncExternalStore — Browser API Subscriptions
+
+For subscribing to browser APIs (matchMedia, resize, scroll, online/offline), use `useSyncExternalStore` instead of `useState` + `useEffect`:
+
+```typescript
+import { useSyncExternalStore } from 'react'
+
+function subscribe(callback: () => void) {
+  const mql = window.matchMedia('(max-width: 767px)')
+  mql.addEventListener('change', callback)
+  return () => mql.removeEventListener('change', callback)
+}
+
+function getSnapshot() {
+  return window.matchMedia('(max-width: 767px)').matches
+}
+function getServerSnapshot() {
+  return false
+}
+
+export function useIsMobile() {
+  return useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot)
+}
+```
+
+### Deprecated Patterns — ABSOLUTE BAN
+
+Any code using these patterns MUST be rewritten. No exceptions, no grandfathering.
+
+| Deprecated                                       | Replacement                         | Severity   |
+| ------------------------------------------------ | ----------------------------------- | ---------- |
+| `useContext(Ctx)`                                | `use(Ctx)`                          | **BANNED** |
+| `forwardRef`                                     | `ref` as a prop                     | **BANNED** |
+| `React.memo()`                                   | React Compiler handles it           | **BANNED** |
+| `useMemo()`                                      | React Compiler handles it           | **BANNED** |
+| `useCallback()`                                  | React Compiler handles it           | **BANNED** |
+| `React.lazy()`                                   | `next/dynamic`                      | **BANNED** |
+| `import * as React from 'react'`                 | Named imports: `import { use } ...` | **BANNED** |
+| String refs                                      | Callback or object refs             | **BANNED** |
+| `defaultProps`                                   | JavaScript default parameters       | **BANNED** |
+| `useState`+`useEffect` for browser subscriptions | `useSyncExternalStore`              | **BANNED** |
 
 ---
 
@@ -575,6 +643,142 @@ import { EASE, DURATION, STAGGER } from '@/lib/animations'
 - ISR pages: `export const revalidate = 60` (or appropriate interval)
 - Dynamic pages: `export const dynamic = 'force-dynamic'`
 - Media: CDN-cached with 1-year TTL
+
+### Suspense Boundaries (MANDATORY for Async Components)
+
+Every async Server Component that fetches data MUST be wrapped in a `<Suspense>` boundary by its parent. This enables streaming and prevents the entire page from blocking.
+
+```typescript
+// CORRECT: Parent wraps async child in Suspense
+import { Suspense } from 'react'
+
+async function ProductsPage() {
+  return (
+    <div>
+      <h1>Products</h1>
+      <Suspense fallback={<ProductsSkeleton />}>
+        <ProductList />
+      </Suspense>
+      <Suspense fallback={<TestimonialsSkeleton />}>
+        <Testimonials />
+      </Suspense>
+    </div>
+  )
+}
+
+// WRONG: No Suspense boundary — blocks entire page render
+async function ProductsPage() {
+  return (
+    <div>
+      <h1>Products</h1>
+      <ProductList />   {/* If this is async, page blocks until it resolves */}
+      <Testimonials />
+    </div>
+  )
+}
+```
+
+### Preload on Hover/Focus (Links)
+
+For internal navigation links that load heavy pages, preload data on hover or focus to eliminate perceived latency:
+
+```typescript
+import Link from 'next/link'
+
+// next/link automatically prefetches on viewport intersection
+// For additional data preloading, use route prefetching
+<Link href="/products" prefetch={true}>Products</Link>
+```
+
+### `after()` for Non-Blocking Operations
+
+Use `after()` from `next/server` for operations that should run after the response is sent (analytics, logging, cache warming):
+
+```typescript
+import { after } from 'next/server'
+
+export default async function Page() {
+  const data = await getData()
+
+  after(async () => {
+    await trackPageView('/products') // Runs AFTER response is sent
+    await warmCache('products')
+  })
+
+  return <ProductsView data={data} />
+}
+```
+
+### `React.cache()` for Per-Request Deduplication
+
+When the same data is needed in multiple Server Components within a single request, use `React.cache()` to deduplicate:
+
+```typescript
+import { cache } from 'react'
+import { getPayload } from 'payload'
+import config from '@payload-config'
+
+// Deduplicated — called multiple times in the same request, fetches only once
+export const getProducts = cache(async () => {
+  const payload = await getPayload({ config })
+  return payload.find({ collection: 'products', where: { status: { equals: 'published' } } })
+})
+```
+
+---
+
+## Next.js 16 Rules (MANDATORY)
+
+### Proxy (NOT Middleware)
+
+Next.js 16 renamed `middleware.ts` to `proxy.ts`. The file convention has changed:
+
+- **File**: `src/proxy.ts` (NOT `src/middleware.ts`)
+- **Export**: Named `proxy` function (NOT default export)
+- The old `middleware.ts` convention is **DEPRECATED** and will show a warning
+
+```typescript
+// src/proxy.ts — Next.js 16 convention
+import createMiddleware from 'next-intl/middleware'
+import { defaultLocale, locales } from '@/i18n/config'
+
+const intlMiddleware = createMiddleware({
+  locales,
+  defaultLocale,
+  localePrefix: 'as-needed',
+})
+
+export function proxy(request: import('next/server').NextRequest) {
+  return intlMiddleware(request)
+}
+
+export const config = {
+  matcher: ['/((?!api|_next|_vercel|admin|.*\\..*).*)'],
+}
+```
+
+**NEVER create a `middleware.ts` file.** If you see any references to `middleware.ts` in docs, code, or examples — they are outdated. Always use `proxy.ts`.
+
+### NuqsAdapter (REQUIRED)
+
+nuqs 2.x requires `NuqsAdapter` from `nuqs/adapters/next/app` wrapping the app in the provider stack. Without it, all `useQueryState` calls fail silently.
+
+```typescript
+// In providers/index.tsx
+import { NuqsAdapter } from 'nuqs/adapters/next/app'
+
+export function Providers({ children }: { children: ReactNode }) {
+  return (
+    <NuqsAdapter>
+      <NextIntlClientProvider>
+        <ThemeProvider>
+          <MotionProvider>{children}</MotionProvider>
+        </ThemeProvider>
+      </NextIntlClientProvider>
+    </NuqsAdapter>
+  )
+}
+```
 
 ---
 

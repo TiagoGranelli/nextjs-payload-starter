@@ -39,22 +39,38 @@ Deployed to **Vercel**. Content managed via **PayloadCMS admin panel**.
 - NEVER use: `as any`, `@ts-ignore`, `@ts-expect-error`
 - Use `type` imports: `import type { X } from '...'`
 
-### React Compiler (No Manual Memoization)
+### React Compiler (ABSOLUTE BAN on Manual Memoization)
 
 React Compiler is enabled (`reactCompiler: true` in `next.config.ts`). It handles all memoization automatically.
 
 - **BANNED**: `React.memo()`, `useMemo()`, `useCallback()`, `React.lazy()`
+- **BANNED**: `import * as React from 'react'` — use named imports only
+- **BANNED**: `forwardRef` — use `ref` as a regular prop (React 19)
+- **BANNED**: `useContext()` — use `use()` hook instead (React 19)
+- **BANNED**: `useState`+`useEffect` for browser subscriptions — use `useSyncExternalStore`
 - Just write plain code — the compiler optimizes it
 - Use `next/dynamic` instead of `React.lazy()` for code splitting
+- If you see ANY of these patterns in custom code, **remove them immediately**
 
-### React 19 Patterns (MANDATORY)
+### React 19 Patterns (MANDATORY — STRICT ENFORCEMENT)
 
-- `use(Context)` instead of `useContext(Context)`
-- `ref` as a regular prop — no `forwardRef`
+- `use(Context)` instead of `useContext(Context)` — `use()` can be called conditionally unlike `useContext`
+- `ref` as a regular prop — no `forwardRef` (BANNED)
 - `useActionState` + `useFormStatus` for form handling
 - `useOptimistic` for instant UI feedback
+- `useTransition` for non-blocking UI updates (filtering, navigation)
+- `useSyncExternalStore` for browser API subscriptions (matchMedia, resize, scroll)
 - `defaultProps` → JavaScript default parameters
-- See `AGENTS.md` → "React 19 Rules" for full examples
+- See `AGENTS.md` → "React 19 + React Compiler Rules" for full examples
+
+### Next.js 16 Patterns (MANDATORY)
+
+- **Proxy, NOT middleware**: Use `src/proxy.ts` with named `proxy` export. NEVER create `middleware.ts`.
+- **NuqsAdapter**: Required in provider stack — `NuqsAdapter` from `nuqs/adapters/next/app` wraps the app. Without it, `useQueryState` fails silently.
+- **Suspense boundaries**: Every async Server Component MUST be wrapped in `<Suspense>` by its parent
+- **`after()`**: Use `after()` from `next/server` for non-blocking post-response operations (analytics, logging)
+- **`React.cache()`**: Use for per-request data deduplication across Server Components
+- **Preloading**: `next/link` with `prefetch={true}` for navigation preloading
 
 ### File Size and Single Responsibility
 
