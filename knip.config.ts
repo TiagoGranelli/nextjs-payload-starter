@@ -9,6 +9,7 @@ const config: KnipConfig = {
     'src/lib/animations.ts',
     'src/lib/metadata.ts',
     'src/hooks/use-mobile.ts',
+    '.lighthouserc.cjs',
   ],
   ignoreExportsUsedInFile: {
     type: true,

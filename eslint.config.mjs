@@ -19,6 +19,7 @@ export default tseslint.config(
       'src/app/(payload)/**',
       'src/components/ui/**',
       'tests/**',
+      '.lighthouserc.cjs',
     ],
   },
   js.configs.recommended,
