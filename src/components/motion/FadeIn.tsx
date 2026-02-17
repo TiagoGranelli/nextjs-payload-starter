@@ -3,7 +3,6 @@
 import { m, useReducedMotion } from 'motion/react'
 
 import { DURATION, EASE } from '@/lib/animations'
-import { cn } from '@/lib/utils'
 
 import type { ReactNode } from 'react'
 
@@ -31,7 +30,7 @@ export function FadeIn({
         delay: shouldReduceMotion ? 0 : delay,
         ease: EASE.outQuad,
       }}
-      className={cn(className)}
+      className={className}
     >
       {children}
     </m.div>

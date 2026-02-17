@@ -2,6 +2,8 @@
 
 import dynamic from 'next/dynamic'
 
+import { cn } from '@/lib/utils'
+
 import type { ComponentType } from 'react'
 
 const Player = dynamic(() => import('@remotion/player').then((mod) => mod.Player), { ssr: false })
@@ -13,6 +15,7 @@ interface RemotionPlayerProps {
   compositionHeight?: number
   fps?: number
   inputProps?: Record<string, unknown>
+  className?: string
 }
 
 export function RemotionPlayer({
@@ -22,17 +25,20 @@ export function RemotionPlayer({
   compositionHeight = 1080,
   fps = 30,
   inputProps,
+  className,
 }: RemotionPlayerProps) {
   return (
-    <Player
-      component={component}
-      durationInFrames={durationInFrames}
-      compositionWidth={compositionWidth}
-      compositionHeight={compositionHeight}
-      fps={fps}
-      inputProps={inputProps}
-      style={{ width: '100%' }}
-      controls
-    />
+    <div className={cn('w-full', className)}>
+      <Player
+        component={component}
+        durationInFrames={durationInFrames}
+        compositionWidth={compositionWidth}
+        compositionHeight={compositionHeight}
+        fps={fps}
+        inputProps={inputProps}
+        style={{ width: '100%' }}
+        controls
+      />
+    </div>
   )
 }
