@@ -141,10 +141,22 @@ React Compiler is enabled (`reactCompiler: true` in `next.config.ts`). It handle
 - CMS content uses PayloadCMS localization
 - Use `useTranslations()` (client) or `getTranslations()` (server)
 
+### Naming Convention (ESLint Enforced)
+
+- `@typescript-eslint/naming-convention` is active with `error` severity
+- Variables/functions: `camelCase` or `UPPER_CASE`
+- Types/interfaces/enums: `PascalCase`
+- Boolean variables: must start with `is`, `has`, `should`, `can`, `will`, `did`
+- Properties are unconstrained (external APIs, CSS vars, configs)
+
 ### Git
 
 - Conventional commits: `feat:`, `fix:`, `chore:`, `docs:`, etc.
-- Pre-commit hooks auto-run lint + format
+- **Pre-commit**: ESLint --fix + Prettier --write + TypeScript type-check on staged files
+- **Pre-push**: type-check + unit tests + knip (dead code check)
+- **CI pipeline**: lint → type-check → test → knip → format:check → security audit → build
+- **Lighthouse CI**: Runs on PRs to `main` (3 runs, asserts ≥95% all categories)
+- **Dependabot**: Weekly automated PRs for npm + GitHub Actions updates
 - Branch naming: `feature/SC-xxx`, `fix/SC-xxx`
 
 ---
@@ -183,6 +195,7 @@ pnpm format:check   # Check formatting
 pnpm type-check     # TypeScript check
 pnpm test           # Unit tests (Vitest)
 pnpm test:e2e       # E2E tests (Playwright)
+pnpm knip           # Dead code & dependency detection
 pnpm generate:types # Regenerate PayloadCMS types
 pnpm analyze        # Bundle analysis
 ```

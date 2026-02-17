@@ -808,7 +808,35 @@ perf(images): optimize hero image loading
 
 1. ESLint --fix on staged .ts/.tsx files
 2. Prettier --write on staged files
-3. commitlint validates commit message
+3. TypeScript type-check (full project, triggered by .ts/.tsx changes)
+4. commitlint validates commit message
+
+### Pre-push (Automatic)
+
+1. TypeScript type-check
+2. Unit tests (Vitest)
+3. Dead code check (knip)
+
+### CI Pipeline (GitHub Actions)
+
+Every push to `main`/`develop` and every PR runs:
+
+1. Lint → type-check → test → knip → format:check (quality gate)
+2. Security audit (`pnpm audit --audit-level=high`)
+3. Production build (requires quality gate to pass)
+
+PRs to `main` additionally run Lighthouse CI (3 runs, asserts ≥95% all categories).
+
+### Dead Code Detection (knip)
+
+knip runs in pre-push hooks and CI. It catches:
+
+- Unused files (orphaned components, utils)
+- Unused dependencies in package.json
+- Unused exports (dead public APIs)
+- Unlisted dependencies (imported but not in package.json)
+
+Run manually: `pnpm knip`. If knip reports false positives (foundation files not yet wired up), update `knip.config.ts` — never suppress findings by removing code that will be needed.
 
 ---
 
@@ -869,14 +897,16 @@ tests/e2e/products.spec.ts
 ## Quick Reference Commands
 
 ```bash
-pnpm dev          # Start development server
-pnpm build        # Production build
-pnpm lint         # Run ESLint
-pnpm lint:fix     # Fix auto-fixable lint issues
-pnpm format       # Run Prettier
-pnpm type-check   # TypeScript type checking
-pnpm test         # Run unit tests
-pnpm test:e2e     # Run E2E tests
-pnpm analyze      # Bundle analysis
-pnpm generate:types  # Generate PayloadCMS types
+pnpm dev            # Start development server
+pnpm build          # Production build
+pnpm lint           # Run ESLint
+pnpm lint:fix       # Fix auto-fixable lint issues
+pnpm format         # Run Prettier
+pnpm format:check   # Check formatting without modifying files
+pnpm type-check     # TypeScript type checking
+pnpm test           # Run unit tests
+pnpm test:e2e       # Run E2E tests
+pnpm knip           # Dead code & dependency detection
+pnpm analyze        # Bundle analysis
+pnpm generate:types # Generate PayloadCMS types
 ```
