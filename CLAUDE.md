@@ -32,6 +32,19 @@ Deployed to **Vercel**. Content managed via **PayloadCMS admin panel**.
 - **NEVER** change ESLint rules from `error` to `warn`/`off` to make code pass
 - If an error is genuinely unfixable: **STOP**, explain why, propose the suppression, and **WAIT for human approval** before adding it
 - See `AGENTS.md` → "Zero Tolerance for Suppressed Errors" for the full policy
+- ESLint enforces that any `eslint-disable` comment MUST have a justification description
+- Bare `eslint-disable` (without specifying a rule name) is an error
+
+### ESLint Automated Enforcement
+
+These AGENTS.md rules are **auto-enforced by ESLint** (will fail pre-commit, CI):
+
+- File size < 400 lines (`max-lines`)
+- No `useMemo`, `useCallback`, `React.memo()`, `React.lazy()`, `forwardRef`, `useContext` (`no-restricted-imports` + `no-restricted-syntax`)
+- No `import * as React`, no `defaultProps` (`no-restricted-syntax`)
+- No barrel imports from `@/components/ui` (`no-restricted-imports`)
+- No Zustand, Jotai, Redux, TanStack Query (`no-restricted-imports`)
+- ESLint-disable comments require justification (`eslint-comments/require-description`)
 
 ### TypeScript
 
@@ -106,6 +119,14 @@ React Compiler is enabled (`reactCompiler: true` in `next.config.ts`). It handle
 - Mobile-first responsive design
 - Tailwind v4 CSS-first config (no `tailwind.config.js`)
 
+### Environment Variables
+
+- **NEVER** use `process.env.X` directly — always import from `@/lib/env`
+- `import { env } from '@/lib/env'` gives type-safe, Zod-validated variables
+- New env vars must be added to `src/lib/env.ts` (Zod schema) + `.env.example`
+- `NEXT_PUBLIC_*` vars also need `experimental__runtimeEnv` entry in `env.ts`
+- CI uses `SKIP_ENV_VALIDATION=1` to bypass validation where server vars aren't available
+
 ### Data Fetching
 
 - PayloadCMS Local API in Server Components (direct DB access)
@@ -163,23 +184,32 @@ React Compiler is enabled (`reactCompiler: true` in `next.config.ts`). It handle
 
 ## File Locations
 
-| What                 | Where                                        |
-| -------------------- | -------------------------------------------- |
-| Pages/Routes         | `src/app/(frontend)/[locale]/`               |
-| PayloadCMS Admin     | `src/app/(payload)/`                         |
-| UI Components        | `src/components/ui/` (shadcn — don't modify) |
-| Layout Components    | `src/components/layout/`                     |
-| CMS Block Components | `src/components/blocks/`                     |
-| Form Components      | `src/components/forms/`                      |
-| Animation Components | `src/components/motion/`                     |
-| Hooks                | `src/hooks/`                                 |
-| Utilities            | `src/lib/`                                   |
-| Types                | `src/types/`                                 |
-| Collections          | `src/collections/`                           |
-| Globals              | `src/globals/`                               |
-| Translations         | `src/i18n/messages/`                         |
-| Tests                | `tests/`                                     |
-| Specs                | `docs/specs/`                                |
+| What                      | Where                                                     |
+| ------------------------- | --------------------------------------------------------- |
+| Pages/Routes              | `src/app/(frontend)/[locale]/`                            |
+| PayloadCMS Admin          | `src/app/(payload)/`                                      |
+| Preview Endpoint          | `src/app/preview/route.ts`                                |
+| Exit Preview Endpoint     | `src/app/exit-preview/route.ts`                           |
+| Global Error Boundary     | `src/app/global-error.tsx`                                |
+| Loading Skeleton          | `src/app/(frontend)/[locale]/loading.tsx`                 |
+| UI Components             | `src/components/ui/` (shadcn — don't modify)              |
+| Layout Components         | `src/components/layout/` (JsonLd, RefreshRouteOnSave)     |
+| CMS Block Components      | `src/components/blocks/`                                  |
+| Form Components           | `src/components/forms/`                                   |
+| Animation Components      | `src/components/motion/`                                  |
+| Hooks                     | `src/hooks/`                                              |
+| Env Validation            | `src/lib/env.ts`                                          |
+| Structured Data (JSON-LD) | `src/lib/structured-data.ts`                              |
+| Utilities                 | `src/lib/`                                                |
+| Types                     | `src/types/`                                              |
+| Collections               | `src/collections/`                                        |
+| Globals                   | `src/globals/`                                            |
+| Translations              | `src/i18n/messages/`                                      |
+| Instrumentation (Sentry)  | `src/instrumentation.ts`, `src/instrumentation-client.ts` |
+| Sentry Server Config      | `sentry.server.config.ts` (project root)                  |
+| Sentry Edge Config        | `sentry.edge.config.ts` (project root)                    |
+| Tests                     | `tests/`                                                  |
+| Specs                     | `docs/specs/`                                             |
 
 ---
 
@@ -204,14 +234,26 @@ pnpm analyze        # Bundle analysis
 
 ## Environment Variables
 
+All validated via `@t3-oss/env-nextjs` in `src/lib/env.ts`. **Use `env.X` not `process.env.X`.**
+
 Required in `.env.local`:
 
 ```
-DATABASE_URI          # PostgreSQL connection string
-PAYLOAD_SECRET        # JWT secret (32+ chars)
-BLOB_READ_WRITE_TOKEN # Vercel Blob token
-NEXT_PUBLIC_SITE_URL  # Public URL
-POSTGRES_URL          # Vercel Postgres URL
+DATABASE_URI              # PostgreSQL connection string
+POSTGRES_URL              # Vercel Postgres URL
+PAYLOAD_SECRET            # JWT secret (32+ chars)
+BLOB_READ_WRITE_TOKEN     # Vercel Blob token
+NEXT_PUBLIC_SITE_URL      # Public URL
+```
+
+Optional:
+
+```
+PREVIEW_SECRET            # Draft mode preview secret (16+ chars)
+SENTRY_AUTH_TOKEN         # Sentry auth token (source maps)
+SENTRY_ORG                # Sentry organization slug
+SENTRY_PROJECT            # Sentry project slug
+NEXT_PUBLIC_SENTRY_DSN    # Sentry DSN (opt-in — disabled without this)
 ```
 
 ---

@@ -97,29 +97,59 @@ const testimonials = await getTestimonials() // Waits for services
 src/
 +-- app/
 |   +-- (frontend)/[locale]/     # Public website routes
+|   |   +-- loading.tsx          # Suspense streaming skeleton
 |   +-- (payload)/               # PayloadCMS admin + API
+|   +-- preview/route.ts         # Draft mode preview endpoint
+|   +-- exit-preview/route.ts    # Exit draft mode endpoint
 |   +-- layout.tsx               # Root layout
+|   +-- global-error.tsx         # Sentry React error boundary
 +-- collections/                 # PayloadCMS collection configs
 +-- globals/                     # PayloadCMS global configs
 +-- components/
 |   +-- ui/                      # shadcn/ui (DO NOT MODIFY directly)
-|   +-- layout/                  # Header, Footer, Container, etc.
+|   +-- layout/                  # Header, Footer, Container, JsonLd, RefreshRouteOnSave
 |   +-- blocks/                  # CMS content block renderers
 |   +-- forms/                   # Form components
 |   +-- motion/                  # Animation wrapper components
 |   +-- remotion/                # Remotion video components
 +-- hooks/                       # Custom React hooks
-+-- lib/                         # Utility functions
++-- lib/
+|   +-- env.ts                   # Type-safe environment validation (@t3-oss/env-nextjs)
+|   +-- structured-data.ts       # JSON-LD helper functions (organization, website, breadcrumb, etc.)
+|   +-- utils.ts                 # cn() utility
+|   +-- metadata.ts              # Default metadata configuration
 +-- styles/globals.css           # Tailwind v4 + theme variables
 +-- i18n/                        # Internationalization
 +-- access/                      # PayloadCMS access control
 +-- payload/                     # PayloadCMS hooks, fields, blocks
 +-- types/                       # Shared TypeScript types
++-- instrumentation.ts           # Next.js instrumentation (Sentry server/edge init)
++-- instrumentation-client.ts    # Sentry client-side init (Session Replay)
 ```
 
 ---
 
 ## Coding Standards (STRICT)
+
+### Automated Enforcement via ESLint
+
+Many rules in this document are **enforced automatically** by ESLint. The following cannot be bypassed without a lint failure:
+
+| Rule                                  | ESLint Enforcement                                | What It Catches                                                                    |
+| ------------------------------------- | ------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| File size < 400 lines                 | `max-lines` (skipBlankLines, skipComments)        | Files that are too large                                                           |
+| No manual memoization                 | `no-restricted-imports` + `no-restricted-syntax`  | `useMemo`, `useCallback`, `React.memo()`, `React.lazy()`                           |
+| No `forwardRef`                       | `no-restricted-imports` + `no-restricted-syntax`  | `forwardRef` imports and `React.forwardRef()` calls                                |
+| No `useContext`                       | `no-restricted-imports`                           | `useContext` import — use `use()` instead                                          |
+| No namespace imports                  | `no-restricted-syntax`                            | `import * as React from 'react'`                                                   |
+| No `defaultProps`                     | `no-restricted-syntax`                            | `Component.defaultProps = ...` assignments                                         |
+| No barrel imports                     | `no-restricted-imports`                           | `@/components/ui` (must import from specific file)                                 |
+| No forbidden state libs               | `no-restricted-imports`                           | `zustand`, `jotai`, `@reduxjs/toolkit`, `@tanstack/react-query`                    |
+| ESLint-disable requires justification | `@eslint-community/eslint-plugin-eslint-comments` | Any `eslint-disable` comment without a description                                 |
+| No unlimited disables                 | `eslint-comments/no-unlimited-disable`            | Bare `eslint-disable` without specific rule names                                  |
+| Naming conventions                    | `@typescript-eslint/naming-convention`            | camelCase/UPPER_CASE vars, PascalCase types, `is/has/should/can/will/did` booleans |
+
+If a rule in this document says "BANNED" — it will fail the linter, pre-commit hook, AND CI pipeline. There is no way to accidentally violate these rules.
 
 ### Zero Tolerance for Suppressed Errors (MANDATORY)
 
@@ -842,20 +872,57 @@ Run manually: `pnpm knip`. If knip reports false positives (foundation files not
 
 ## Environment Variables
 
-```bash
-# .env.local (NEVER commit)
-DATABASE_URI=postgres://...          # Vercel Postgres connection string
-PAYLOAD_SECRET=your-secret-here      # JWT encryption secret (min 32 chars)
-BLOB_READ_WRITE_TOKEN=vercel_blob_.. # Vercel Blob storage token
-NEXT_PUBLIC_SITE_URL=https://scorechain.com  # Public site URL
-POSTGRES_URL=postgres://...          # Vercel Postgres URL
+### Type-Safe Validation (MANDATORY)
+
+All environment variables are validated at build time using `@t3-oss/env-nextjs` with Zod schemas. **Never access `process.env` directly.** Always import from the validated env module:
+
+```typescript
+// CORRECT: Type-safe, validated at build time
+import { env } from '@/lib/env'
+const siteUrl = env.NEXT_PUBLIC_SITE_URL
+
+// WRONG: Untyped, unvalidated, may be undefined at runtime
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL
 ```
 
-**Rules:**
+If you add a new environment variable:
+
+1. Add it to `src/lib/env.ts` with a Zod schema (in `server` or `client` section)
+2. If it's a `NEXT_PUBLIC_*` var, also add it to `experimental__runtimeEnv`
+3. Add it to `.env.example` with no value
+4. Document it in this section below
+
+### Required Variables
+
+```bash
+# .env.local (NEVER commit)
+DATABASE_URI=postgres://...                   # Vercel Postgres connection string
+POSTGRES_URL=postgres://...                   # Vercel Postgres URL
+PAYLOAD_SECRET=your-secret-here               # JWT encryption secret (min 32 chars)
+BLOB_READ_WRITE_TOKEN=vercel_blob_..          # Vercel Blob storage token
+NEXT_PUBLIC_SITE_URL=https://scorechain.com   # Public site URL
+```
+
+### Optional Variables
+
+```bash
+PREVIEW_SECRET=your-preview-secret            # Draft mode preview secret (min 16 chars)
+SENTRY_AUTH_TOKEN=sntrys_...                  # Sentry auth token (source maps upload)
+SENTRY_ORG=your-org                           # Sentry organization slug
+SENTRY_PROJECT=your-project                   # Sentry project slug
+NEXT_PUBLIC_SENTRY_DSN=https://...sentry.io   # Sentry DSN (opt-in — Sentry disabled without this)
+```
+
+### CI/Docker
+
+Set `SKIP_ENV_VALIDATION=1` in environments where server env vars aren't available at build time (GitHub Actions, Docker multi-stage builds). This skips Zod validation but the app will still fail at runtime if required vars are missing.
+
+### Rules
 
 - `NEXT_PUBLIC_` prefix for client-accessible variables ONLY
 - All secrets in `.env.local` (gitignored)
 - `.env.example` documents required variables (no values)
+- **NEVER** use `process.env.X` — always use `env.X` from `@/lib/env`
 
 ---
 
@@ -874,6 +941,159 @@ tests/unit/lib/format-date.test.ts
 tests/unit/components/ProductCard.test.tsx
 tests/e2e/products.spec.ts
 ```
+
+---
+
+## Error Monitoring (Sentry)
+
+Sentry is configured but **opt-in**. It only activates when `NEXT_PUBLIC_SENTRY_DSN` is set.
+
+### File Locations
+
+| File                            | Purpose                                                  |
+| ------------------------------- | -------------------------------------------------------- |
+| `sentry.server.config.ts`       | Server runtime Sentry init (project root)                |
+| `sentry.edge.config.ts`         | Edge runtime Sentry init (project root)                  |
+| `src/instrumentation.ts`        | Next.js instrumentation — imports server/edge configs    |
+| `src/instrumentation-client.ts` | Client-side Sentry init (Session Replay, browser errors) |
+| `src/app/global-error.tsx`      | React error boundary — captures unhandled React errors   |
+| `next.config.ts`                | Wrapped with `withSentryConfig` for source maps          |
+
+### Rules
+
+- **Opt-in**: No Sentry code runs without `NEXT_PUBLIC_SENTRY_DSN`
+- Source maps are uploaded automatically during `pnpm build` when `SENTRY_AUTH_TOKEN` is set
+- CSP headers include Sentry ingest domains (`*.ingest.us.sentry.io`)
+- Session Replay is enabled in client config (1% production, 100% on errors)
+- Server request errors are captured via `onRequestError` in `instrumentation.ts`
+
+---
+
+## Draft Mode & Live Preview
+
+### How It Works
+
+PayloadCMS content editors can preview unpublished changes in the website using Next.js Draft Mode.
+
+| Route           | Purpose                                                                                                 |
+| --------------- | ------------------------------------------------------------------------------------------------------- |
+| `/preview`      | Enables draft mode — validates `PREVIEW_SECRET`, authenticates via PayloadCMS, redirects to content URL |
+| `/exit-preview` | Disables draft mode and redirects to homepage                                                           |
+
+### Live Preview (RefreshRouteOnSave)
+
+The `RefreshRouteOnSave` component (`src/components/layout/RefreshRouteOnSave.tsx`) listens for PayloadCMS admin save events and automatically refreshes the page. Add it to any layout where live preview should work:
+
+```typescript
+import { draftMode } from 'next/headers'
+import { RefreshRouteOnSave } from '@/components/layout/RefreshRouteOnSave'
+
+export default async function Layout({ children }: { children: React.ReactNode }) {
+  const { isEnabled } = await draftMode()
+  return (
+    <>
+      {isEnabled && <RefreshRouteOnSave />}
+      {children}
+    </>
+  )
+}
+```
+
+### PayloadCMS Configuration
+
+Live preview breakpoints and the preview button are configured in `payload.config.ts`. Collections with `versions.drafts` enabled get a "Preview" button that opens the page in draft mode.
+
+---
+
+## Structured Data (JSON-LD)
+
+### Helper Functions
+
+`src/lib/structured-data.ts` provides type-safe JSON-LD generators using `schema-dts` types:
+
+| Function                  | Schema Type      | When to Use                                    |
+| ------------------------- | ---------------- | ---------------------------------------------- |
+| `organizationJsonLd()`    | `Organization`   | Root layout (site-wide)                        |
+| `websiteJsonLd()`         | `WebSite`        | Root layout (site-wide, includes SearchAction) |
+| `breadcrumbJsonLd(items)` | `BreadcrumbList` | Every page with breadcrumb navigation          |
+| `articleJsonLd(article)`  | `Article`        | Blog posts, news articles                      |
+| `faqJsonLd(items)`        | `FAQPage`        | FAQ pages, product FAQ sections                |
+
+### JsonLd Component
+
+`src/components/layout/JsonLd.tsx` renders a `<script type="application/ld+json">` tag:
+
+```typescript
+import { JsonLd } from '@/components/layout/JsonLd'
+import { organizationJsonLd, websiteJsonLd } from '@/lib/structured-data'
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html>
+      <body>
+        <JsonLd data={organizationJsonLd()} />
+        <JsonLd data={websiteJsonLd()} />
+        {children}
+      </body>
+    </html>
+  )
+}
+```
+
+### Rules
+
+- Use the helper functions — don't hand-write JSON-LD objects
+- Every page should have at minimum: `Organization` + `WebSite` (from root layout) + `BreadcrumbList`
+- Blog posts must include `Article` structured data
+- FAQ sections must include `FAQPage` structured data
+
+---
+
+## Analytics
+
+### Vercel Analytics + Speed Insights
+
+Both are installed in the frontend locale layout (`src/app/(frontend)/[locale]/layout.tsx`):
+
+```typescript
+import { Analytics } from '@vercel/analytics/next'
+import { SpeedInsights } from '@vercel/speed-insights/next'
+
+// In the layout JSX:
+<Analytics />
+<SpeedInsights />
+```
+
+- **Vercel Analytics** — Page views, custom events, Web Vitals. Zero config on Vercel.
+- **Vercel Speed Insights** — Real User Monitoring (RUM) with Core Web Vitals breakdown.
+- Both are automatically enabled on Vercel deployments. No env vars needed.
+- In local development, analytics events are no-ops (no data sent).
+
+---
+
+## Loading States
+
+Every route group should have a `loading.tsx` file that provides a skeleton UI during Suspense streaming. This prevents layout shifts and gives immediate visual feedback.
+
+```typescript
+// src/app/(frontend)/[locale]/loading.tsx
+import { Skeleton } from '@/components/ui/skeleton'
+
+export default function Loading() {
+  return (
+    <div className="container mx-auto px-4 py-8">
+      <Skeleton className="mb-4 h-12 w-3/4" />
+      <Skeleton className="mb-2 h-4 w-full" />
+      <Skeleton className="mb-2 h-4 w-full" />
+      <Skeleton className="h-4 w-2/3" />
+    </div>
+  )
+}
+```
+
+- Use `Skeleton` from shadcn/ui for consistent loading states
+- Match the skeleton layout to the expected page structure
+- Keep loading files minimal — no data fetching, no state
 
 ---
 
