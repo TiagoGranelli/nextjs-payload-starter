@@ -1,0 +1,32 @@
+{
+  "common": {
+    "navigation": {
+      "products": "Products",
+      "services": "Services",
+      "customers": "Customers",
+      "partners": "Partners",
+      "blog": "Blog",
+      "resources": "Resources"
+    },
+    "actions": {
+      "bookDemo": "Book a Demo",
+      "learnMore": "Learn More",
+      "contactUs": "Contact Us"
+    },
+    "theme": {
+      "light": "Light",
+      "dark": "Dark",
+      "system": "System"
+    }
+  },
+  "metadata": {
+    "title": "Scorechain - Blockchain Analytics & Compliance",
+    "description": "Streamline your digital assets compliance with Scorechain's blockchain analytics platform."
+  },
+  "home": {
+    "hero": {
+      "title": "Blockchain Analytics & Compliance",
+      "subtitle": "Streamline your digital assets compliance"
+    }
+  }
+}
